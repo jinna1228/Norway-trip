@@ -17,7 +17,7 @@
                         'glacier-deep': '#D5E6EE',
                         aurora: '#6FC7B8',
                         mist: '#F4F8FA',
-                        parchment: '#FAFBFD',
+                        cream: '#FAF9F6',
                     },
                     fontFamily: {
                         sans: ['"Inter"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
@@ -35,9 +35,9 @@
         .editing [contenteditable="true"] {
             outline: 1.5px dashed #4E7A9E;
             outline-offset: 2px;
-            background-color: rgba(235, 244, 248, 0.75);
+            background-color: rgba(235, 244, 248, 0.85);
             border-radius: 6px;
-            padding: 1px 5px;
+            padding: 1px 6px;
             transition: all 0.2s;
         }
         .editing [contenteditable="true"]:focus {
@@ -45,8 +45,34 @@
             background-color: #FFFFFF;
         }
 
+        /* 仅编辑模式可见的辅助控件 */
         body:not(.editing) .edit-only {
             display: none !important;
+        }
+
+        /* 更换头图按钮：始终可见，编辑模式下高亮 */
+        .hero-change-btn {
+            background: rgba(21, 41, 66, 0.72);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+            transition: all 0.25s ease;
+        }
+        .hero-change-btn:hover {
+            background: rgba(30, 58, 95, 0.92);
+            transform: translateY(-1px);
+        }
+        .editing .hero-change-btn {
+            background: #6FC7B8;
+            color: #152942;
+            border-color: #FFFFFF;
+            box-shadow: 0 0 0 4px rgba(111, 199, 184, 0.35), 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .editorial-card {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FAF9F6 100%);
+            border: 1px solid #D5E6EE;
+            box-shadow: 0 8px 26px -14px rgba(30, 58, 95, 0.14);
         }
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -55,12 +81,6 @@
         .check-item input:checked + span {
             text-decoration: line-through;
             color: #94A3B8;
-        }
-
-        .editorial-card {
-            background: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 100%);
-            border: 1px solid #D5E6EE;
-            box-shadow: 0 8px 24px -12px rgba(30, 58, 95, 0.12);
         }
 
         @media print {
@@ -73,7 +93,7 @@
 <body class="antialiased pb-20">
 
     <!-- 顶部导航栏 -->
-    <nav class="sticky top-0 z-40 bg-[#FAFBFD]/90 backdrop-blur-md border-b border-glacier-deep no-print">
+    <nav class="sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-glacier-deep no-print">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2">
                 <span class="font-serif font-semibold text-fjord flex items-center gap-1.5 shrink-0 mr-2">
@@ -82,16 +102,12 @@
                 </span>
                 <a href="#overview" class="text-sm text-slate-600 hover:text-fjord px-2.5 py-1.5 rounded-lg hover:bg-glacier transition shrink-0">总览</a>
                 <a href="#flights" class="text-sm text-slate-600 hover:text-fjord px-2.5 py-1.5 rounded-lg hover:bg-glacier transition shrink-0">航班与电车</a>
-                <a href="#hotels" class="text-sm text-slate-600 hover:text-fjord px-2.5 py-1.5 rounded-lg hover:bg-glacier transition shrink-0">住宿</a>
                 <a href="#itinerary" class="text-sm text-slate-600 hover:text-fjord px-2.5 py-1.5 rounded-lg hover:bg-glacier transition shrink-0">每日行程</a>
-                <a href="#checklist" class="text-sm text-slate-600 hover:text-fjord px-2.5 py-1.5 rounded-lg hover:bg-glacier transition shrink-0">清单与补能</a>
+                <a href="#checklist" class="text-sm text-slate-600 hover:text-fjord px-2.5 py-1.5 rounded-lg hover:bg-glacier transition shrink-0">行前清单</a>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <button onclick="openModal('helpModal')" class="p-2 text-slate-500 hover:text-fjord hover:bg-glacier rounded-lg transition" title="使用与分享说明">
-                    <i data-lucide="help-circle" class="w-5 h-5"></i>
-                </button>
-                <button onclick="openModal('dataModal')" class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-fjord bg-white hover:bg-glacier rounded-full transition border border-glacier-deep" title="分享 / 导出 / 导入">
+                <button onclick="openModal('dataModal')" class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-fjord bg-white hover:bg-glacier rounded-full transition border border-glacier-deep" title="分享 / 导出 / 重置">
                     <i data-lucide="share-2" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">分享 / 导出</span>
                 </button>
@@ -104,680 +120,641 @@
         <div id="editBanner" class="hidden bg-fjord text-white text-xs sm:text-sm py-1.5 px-4 text-center">
             <span class="inline-flex items-center gap-1.5">
                 <i data-lucide="info" class="w-4 h-4 text-aurora"></i>
-                编辑模式已开启：可点击头图右下角「更换头图」、直接修改文字、切换分类标签或增删景点，修改会自动保存在浏览器。
+                编辑模式已开启：直接点击任意文字即可修改，点击头图右下角「更换头图」可换图，所有更改自动保存。
             </span>
         </div>
     </nav>
 
     <!-- 头图区域 -->
     <header id="overview" class="relative overflow-hidden border-b border-glacier-deep">
-        <div id="heroBanner" class="relative min-h-[390px] sm:min-h-[450px] flex items-end bg-gradient-to-br from-[#1E3A5F] via-[#274C6B] to-[#3B7C78]">
-            <!-- 极光头图：默认 ./image_fc1580.jpg，加载失败时回退到柔和渐变与 SVG 极光 -->
-            <img id="heroBgImage" src="./image_fc1580.jpg" alt="挪威北极圈极光与雪山峡湾全景"
-                 class="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
-                 onerror="handleHeroImageError()">
-
-            <!-- 备用柔和极光 SVG（本地图片暂未找到时优雅显示） -->
-            <svg id="heroFallbackSvg" viewBox="0 0 1600 540" class="hidden absolute inset-0 w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <div id="heroBanner" class="relative min-h-[380px] sm:min-h-[440px] flex items-end bg-gradient-to-br from-[#12263A] via-[#1E3A5F] to-[#2F6F6D]">
+            <!-- 备用极光渐变 SVG（在没有自定义头图或加载失败时显示） -->
+            <svg id="heroFallbackSvg" viewBox="0 0 1600 540" class="absolute inset-0 w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                 <defs>
                     <linearGradient id="skyGrad" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#1E3A5F"/>
-                        <stop offset="50%" stop-color="#285272"/>
-                        <stop offset="100%" stop-color="#4A8A84"/>
+                        <stop offset="0%" stop-color="#0F2236"/>
+                        <stop offset="48%" stop-color="#1E3A5F"/>
+                        <stop offset="100%" stop-color="#357A75"/>
                     </linearGradient>
-                    <linearGradient id="auroraBand" x1="0" y1="0" x2="1" y2="0">
+                    <linearGradient id="auroraBand1" x1="0" y1="0" x2="1" y2="0">
                         <stop offset="0%" stop-color="#6FC7B8" stop-opacity="0"/>
-                        <stop offset="45%" stop-color="#8EE3CF" stop-opacity="0.45"/>
-                        <stop offset="75%" stop-color="#A8F0DC" stop-opacity="0.28"/>
+                        <stop offset="40%" stop-color="#8EE3CF" stop-opacity="0.52"/>
+                        <stop offset="72%" stop-color="#B0F2DF" stop-opacity="0.34"/>
+                        <stop offset="100%" stop-color="#6FC7B8" stop-opacity="0"/>
+                    </linearGradient>
+                    <linearGradient id="auroraBand2" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#9DE8D6" stop-opacity="0"/>
+                        <stop offset="50%" stop-color="#6FC7B8" stop-opacity="0.35"/>
                         <stop offset="100%" stop-color="#6FC7B8" stop-opacity="0"/>
                     </linearGradient>
                 </defs>
                 <rect width="1600" height="540" fill="url(#skyGrad)"/>
-                <path d="M80,170 C360,70 620,210 960,115 C1200,50 1390,150 1560,95" fill="none" stroke="url(#auroraBand)" stroke-width="64" stroke-linecap="round"/>
-                <polygon points="0,350 220,200 420,305 680,165 920,315 1180,195 1420,295 1600,220 1600,540 0,540" fill="#152942" opacity="0.55"/>
-                <rect y="360" width="1600" height="180" fill="#102033" opacity="0.65"/>
+                <path d="M60,185 C340,65 620,235 960,120 C1210,35 1400,155 1580,90" fill="none" stroke="url(#auroraBand1)" stroke-width="72" stroke-linecap="round"/>
+                <path d="M180,220 C460,120 760,260 1120,150 C1340,85 1460,175 1620,125" fill="none" stroke="url(#auroraBand2)" stroke-width="44" stroke-linecap="round"/>
+                <polygon points="0,355 210,210 420,310 680,170 920,320 1190,195 1430,295 1600,225 1600,540 0,540" fill="#13253B" opacity="0.65"/>
+                <rect y="365" width="1600" height="175" fill="#0E1D2F" opacity="0.72"/>
             </svg>
 
-            <!-- 深色渐变遮罩，保证白色文字清晰可读 -->
-            <div class="absolute inset-0 bg-gradient-to-t from-[#112236]/85 via-[#1E3A5F]/40 to-[#112236]/20"></div>
+            <!-- 用户自定义/上传的头图 -->
+            <img id="heroBgImage" src="" alt="挪威北极圈极光与峡湾风景"
+                 class="hidden absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
+                 onerror="handleHeroImageError()">
 
-            <!-- 编辑模式下：右下角醒目的「更换头图」按钮 -->
-            <button onclick="openHeroModal()" class="edit-only absolute bottom-4 right-4 sm:bottom-6 sm:right-6 z-20 flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 hover:bg-white text-fjord text-xs sm:text-sm font-semibold shadow-lg border border-glacier-deep backdrop-blur-md transition">
-                <i data-lucide="image-plus" class="w-4 h-4 text-aurora"></i>
-                更换头图
+            <!-- 遮罩层保证文字清晰 -->
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0E1D2F]/85 via-[#1E3A5F]/35 to-[#0E1D2F]/15"></div>
+
+            <!-- 常驻可见的「更换头图」按钮（无论是否编辑模式都可见） -->
+            <button id="changeHeroBtn" onclick="openModal('heroModal')"
+                    class="hero-change-btn no-print absolute bottom-5 right-5 z-20 inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium text-white cursor-pointer">
+                <i data-lucide="image-plus" class="w-4 h-4"></i>
+                <span>更换头图</span>
             </button>
 
-            <div class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-16 pb-14 text-white">
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-medium mb-4 border border-white/25">
+            <!-- 头图标题文字 -->
+            <div class="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 pb-10 pt-24">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-glacier text-xs font-medium mb-4">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5 text-aurora"></i>
-                    <span data-field="meta.badge" contenteditable="false">北欧冬季极光 · 电车自驾手记</span>
+                    <span id="heroBadge" data-bind="meta.badge">9天8晚 · 冬季极光与电车自驾</span>
                 </div>
-                <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight mb-3 drop-shadow-sm" data-field="meta.title" contenteditable="false">
-                    2026 挪威北极圈冬季极光之旅（9天8晚）
+                <h1 id="heroTitle" data-bind="meta.title" class="font-serif text-3xl sm:text-5xl font-bold text-white tracking-tight drop-shadow-sm mb-3">
+                    2026 挪威北极圈冬季极光之旅
                 </h1>
-                <p class="text-white/90 text-sm sm:text-base max-w-2xl mb-7 leading-relaxed" data-field="meta.subtitle" contenteditable="false">
-                    杜塞尔多夫 (DUS) → 特罗姆瑟 (TOS) → 邮轮至斯沃尔韦尔 (SVJ) → 罗弗敦电车自驾 (Reine / Å / Gimsøya) → 哈尔斯塔/纳尔维克 (EVE)
+                <p id="heroSubtitle" data-bind="meta.subtitle" class="text-glacier/90 text-sm sm:text-base max-w-2xl leading-relaxed pr-28">
+                    2026年12月22日 – 12月30日 · 杜塞尔多夫 (DUS) ⇄ 特罗姆瑟 (TOS) · 峡湾邮轮 · 罗弗敦群岛电车环线
                 </p>
-
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl">
-                    <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3.5 border border-white/20">
-                        <div class="flex items-center gap-1.5 text-white/80 text-xs mb-1">
-                            <i data-lucide="calendar" class="w-3.5 h-3.5"></i> 旅行日期
-                        </div>
-                        <div class="font-medium text-sm" data-field="meta.dates" contenteditable="false">2026年12月22日 – 12月30日</div>
-                    </div>
-                    <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3.5 border border-white/20">
-                        <div class="flex items-center gap-1.5 text-white/80 text-xs mb-1">
-                            <i data-lucide="clock" class="w-3.5 h-3.5"></i> 行程天数
-                        </div>
-                        <div class="font-medium text-sm" id="heroDaysCount">9 天 8 晚</div>
-                    </div>
-                    <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3.5 border border-white/20">
-                        <div class="flex items-center gap-1.5 text-white/80 text-xs mb-1">
-                            <i data-lucide="zap" class="w-3.5 h-3.5 text-aurora"></i> 出行方式
-                        </div>
-                        <div class="font-medium text-sm" data-field="meta.route" contenteditable="false">航班 + 邮轮 + EV电车</div>
-                    </div>
-                    <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3.5 border border-white/20">
-                        <div class="flex items-center gap-1.5 text-white/80 text-xs mb-1">
-                            <i data-lucide="users" class="w-3.5 h-3.5"></i> 同行伙伴
-                        </div>
-                        <div class="font-medium text-sm" data-field="meta.travelers" contenteditable="false">点击补充</div>
-                    </div>
-                </div>
             </div>
         </div>
     </header>
 
-    <!-- 主体内容区 -->
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 -mt-5 space-y-10 relative z-10">
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 mt-8 space-y-10">
 
-        <!-- 航班、邮轮与电车自驾 -->
-        <section id="flights" class="scroll-mt-24">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="font-serif text-xl font-semibold text-fjord flex items-center gap-2">
-                    <span class="p-1.5 bg-white rounded-xl border border-glacier-deep">
-                        <i data-lucide="plane" class="w-5 h-5 text-fjord"></i>
-                    </span>
-                    航班、邮轮与电车自驾
-                </h2>
-                <button onclick="addFlight()" class="edit-only flex items-center gap-1 text-xs font-medium bg-fjord text-white px-3 py-1.5 rounded-full hover:bg-fjord-dark transition">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增交通卡片
-                </button>
-            </div>
-            <div id="flightsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </section>
-
-        <!-- 住宿汇总 -->
-        <section id="hotels" class="scroll-mt-24">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="font-serif text-xl font-semibold text-fjord flex items-center gap-2">
-                    <span class="p-1.5 bg-white rounded-xl border border-glacier-deep">
-                        <i data-lucide="bed-double" class="w-5 h-5 text-fjord"></i>
-                    </span>
-                    住宿汇总
-                </h2>
-                <button onclick="addHotel()" class="edit-only flex items-center gap-1 text-xs font-medium bg-fjord text-white px-3 py-1.5 rounded-full hover:bg-fjord-dark transition">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增住宿
-                </button>
-            </div>
-            <div id="hotelsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
-        </section>
-
-        <!-- 每日详细行程 -->
-        <section id="itinerary" class="scroll-mt-24">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <h2 class="font-serif text-xl font-semibold text-fjord flex items-center gap-2">
-                    <span class="p-1.5 bg-white rounded-xl border border-glacier-deep">
-                        <i data-lucide="map" class="w-5 h-5 text-fjord"></i>
-                    </span>
-                    每日详细行程
-                </h2>
-                <button onclick="addDay()" class="edit-only flex items-center gap-1 text-xs font-medium bg-fjord text-white px-3 py-1.5 rounded-full hover:bg-fjord-dark transition">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增一天
-                </button>
+        <!-- 航班与电车概览 -->
+        <section id="flights" class="space-y-4">
+            <div class="flex items-center gap-2">
+                <i data-lucide="plane" class="w-5 h-5 text-fjord"></i>
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-fjord">航班、邮轮与电车自驾</h2>
             </div>
 
-            <div id="dayTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4"></div>
-            <div id="daysContainer" class="space-y-6"></div>
-        </section>
-
-        <!-- 行前清单与电车贴士 -->
-        <section id="checklist" class="scroll-mt-24">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="font-serif text-xl font-semibold text-fjord flex items-center gap-2">
-                    <span class="p-1.5 bg-white rounded-xl border border-glacier-deep">
-                        <i data-lucide="battery-charging" class="w-5 h-5 text-fjord"></i>
-                    </span>
-                    行前清单与冬季电车指南
-                </h2>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="editorial-card rounded-2xl p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="font-semibold text-fjord flex items-center gap-2">
-                            <i data-lucide="luggage" class="w-4 h-4"></i> 必备物品与行前确认
-                        </h3>
-                        <button onclick="addChecklistItem()" class="edit-only text-xs text-fjord bg-glacier hover:bg-glacier-deep px-2.5 py-1 rounded-full transition">
-                            + 添加
-                        </button>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- 去程航班 -->
+                <div class="editorial-card rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-glacier text-fjord">去程航班 · 12/22</span>
+                            <i data-lucide="plane-takeoff" class="w-4 h-4 text-fjord/70"></i>
+                        </div>
+                        <div class="text-lg font-bold text-fjord" data-bind="flights.outbound.code">Eurowings EW 9250</div>
+                        <div class="text-sm text-slate-600 mt-1" data-bind="flights.outbound.route">杜塞尔多夫 (DUS) → 特罗姆瑟 (TOS)</div>
                     </div>
-                    <div id="checklistContainer" class="space-y-2.5"></div>
+                    <p class="text-xs text-slate-500 mt-4 pt-3 border-t border-glacier-deep" data-bind="flights.outbound.note">
+                        抵达后前往市区，打卡最北麦当劳与最小酒吧 Raketten Bar。
+                    </p>
                 </div>
 
-                <div class="editorial-card rounded-2xl p-6">
-                    <h3 class="font-semibold text-fjord flex items-center gap-2 mb-4">
-                        <i data-lucide="zap" class="w-4 h-4"></i> 冬季电车与极夜贴士
-                    </h3>
-                    <div class="text-sm text-slate-600 leading-relaxed whitespace-pre-line" data-field="notes" contenteditable="false"></div>
+                <!-- 回程航班 -->
+                <div class="editorial-card rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-glacier text-fjord">回程航班 · 12/30</span>
+                            <i data-lucide="plane-landing" class="w-4 h-4 text-fjord/70"></i>
+                        </div>
+                        <div class="text-lg font-bold text-fjord" data-bind="flights.return.code">SAS · 2 次中转</div>
+                        <div class="text-sm text-slate-600 mt-1" data-bind="flights.return.route">EVE → DUS (SK 4079 → SK 1455 → SK 1621)</div>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-4 pt-3 border-t border-glacier-deep" data-bind="flights.return.note">
+                        12/29 斯沃尔韦尔还车后乘巴士前往 EVE 机场附近入住，次日早班起飞。
+                    </p>
+                </div>
+
+                <!-- 电车自驾贴士 -->
+                <div class="editorial-card rounded-2xl p-5 border-l-4 border-l-aurora flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-aurora/20 text-fjord">EV 电车自驾 · 12/26–29</span>
+                            <i data-lucide="zap" class="w-4 h-4 text-aurora"></i>
+                        </div>
+                        <div class="text-lg font-bold text-fjord" data-bind="ev.title">罗弗敦冬季电车提示</div>
+                        <p class="text-sm text-slate-600 mt-1 leading-relaxed" data-bind="ev.tips">
+                            提前下载 ElbilAppen / Mer / Tesla；低温续航打折，建议电量剩 25%–30% 即补能；出发前开启电池预热与座舱升温，确认配备钉胎（Studded Tires）。
+                        </p>
+                    </div>
                 </div>
             </div>
         </section>
 
+        <!-- 每日行程 -->
+        <section id="itinerary" class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="map-pin" class="w-5 h-5 text-fjord"></i>
+                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-fjord">每日详细行程（12/22 – 12/30）</h2>
+                </div>
+                <span class="text-xs text-slate-500 bg-white px-3 py-1 rounded-full border border-glacier-deep">
+                    点击右上角「编辑模式」可直接改文字或新增节点
+                </span>
+            </div>
+
+            <div id="itineraryList" class="space-y-5"></div>
+        </section>
+
+        <!-- 行前清单 -->
+        <section id="checklist" class="space-y-4">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="check-square" class="w-5 h-5 text-fjord"></i>
+                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-fjord">行前准备与冬季补能清单</h2>
+                </div>
+                <button onclick="addChecklistItem()" class="edit-only inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium bg-fjord text-white hover:bg-fjord-dark transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增清单项
+                </button>
+            </div>
+            <div class="editorial-card rounded-2xl p-5 sm:p-6">
+                <div id="checklistContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+        </section>
     </main>
 
-    <footer class="max-w-5xl mx-auto px-4 sm:px-6 mt-16 text-center text-xs text-slate-400 no-print">
-        <p>数据默认保存在浏览器本地 (localStorage) · 点击右上角「分享 / 导出」可下载最新独立 HTML 文件发送给朋友或上传至 GitHub Pages</p>
+    <!-- 页脚 -->
+    <footer class="max-w-5xl mx-auto px-4 sm:px-6 mt-14 pt-6 border-t border-glacier-deep text-center text-xs text-slate-500">
+        2026 挪威北极圈冬季极光之旅 · 本地自动保存 · 可随时导出为独立 HTML 并部署至 GitHub Pages
     </footer>
 
-    <!-- 更换头图弹窗（支持粘贴 URL 或本地上传转 Base64） -->
-    <div id="heroModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-glacier-deep">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="font-serif text-lg font-semibold text-fjord flex items-center gap-2">
-                    <i data-lucide="image-plus" class="w-5 h-5 text-aurora"></i> 更换头图背景
+    <!-- 弹窗 1：更换头图 -->
+    <div id="heroModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
+        <div class="bg-cream rounded-2xl border border-glacier-deep shadow-2xl w-full max-w-lg overflow-hidden">
+            <div class="px-6 py-4 bg-white border-b border-glacier-deep flex items-center justify-between">
+                <h3 class="font-serif font-bold text-lg text-fjord flex items-center gap-2">
+                    <i data-lucide="image" class="w-5 h-5 text-aurora"></i>
+                    更换页面头图
                 </h3>
-                <button onclick="closeModal('heroModal')" class="text-slate-400 hover:text-slate-600">
+                <button onclick="closeModal('heroModal')" class="text-slate-400 hover:text-fjord p-1 rounded-lg">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <div class="space-y-5">
-                <!-- 方式一：粘贴公网 / GitHub Raw 链接 -->
-                <div>
-                    <label class="block text-xs font-semibold text-fjord mb-1.5">方式一：粘贴图片链接（如 GitHub Raw 直链）</label>
-                    <input id="heroUrlInput" type="url" placeholder="https://raw.githubusercontent.com/用户名/仓库名/main/image_fc1580.jpg"
-                           class="w-full text-xs px-3 py-2.5 rounded-xl border border-glacier-deep bg-mist focus:outline-none focus:border-fjord">
-                    <button onclick="applyHeroUrlFromModal()" class="mt-2.5 w-full py-2.5 bg-fjord text-white rounded-xl text-sm font-medium hover:bg-fjord-dark transition">
-                        应用此链接
-                    </button>
+            <div class="p-6 space-y-5">
+                <!-- 方式 A：粘贴图片链接 -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-fjord">方式一：粘贴图片 URL（如 GitHub Raw 链接）</label>
+                    <div class="flex gap-2">
+                        <input id="heroUrlInput" type="url" placeholder="https://raw.githubusercontent.com/..."
+                               class="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-glacier-deep bg-white focus:outline-none focus:ring-2 focus:ring-fjord/30">
+                        <button onclick="applyHeroUrl()" class="px-4 py-2.5 rounded-xl bg-fjord text-white text-sm font-medium hover:bg-fjord-dark transition shrink-0">
+                            应用图片
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500">在 GitHub 打开图片后点击 <b>Raw</b> 复制链接粘贴至此。</p>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <div class="flex-1 h-px bg-glacier-deep"></div>
-                    <span class="text-xs text-slate-400">或</span>
-                    <div class="flex-1 h-px bg-glacier-deep"></div>
+                <div class="relative flex py-1 items-center">
+                    <div class="flex-grow border-t border-glacier-deep"></div>
+                    <span class="flex-shrink mx-3 text-xs text-slate-400">或</span>
+                    <div class="flex-grow border-t border-glacier-deep"></div>
                 </div>
 
-                <!-- 方式二：从本地上传并转 Base64 内嵌 -->
-                <div>
-                    <label class="block text-xs font-semibold text-fjord mb-1.5">方式二：从电脑/手机上传图片（自动内嵌进 HTML）</label>
-                    <label class="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-glacier-deep hover:border-fjord bg-mist hover:bg-glacier/50 rounded-xl p-5 cursor-pointer transition">
-                        <i data-lucide="upload-cloud" class="w-6 h-6 text-fjord"></i>
-                        <span class="text-xs font-medium text-fjord">点击选择本地图片（JPG / PNG / WebP）</span>
-                        <span class="text-[11px] text-slate-400">导出独立 HTML 时图片会一起打包保存</span>
+                <!-- 方式 B：本地上传转 Base64 -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-fjord">方式二：从电脑上传本地图片（推荐 · 自动内嵌）</label>
+                    <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-glacier-deep rounded-xl bg-white hover:bg-glacier/50 cursor-pointer transition">
+                        <div class="flex flex-col items-center justify-center text-slate-500 text-xs sm:text-sm">
+                            <i data-lucide="upload-cloud" class="w-6 h-6 text-aurora mb-1"></i>
+                            <span>点击选择 JPG / PNG / WebP 图片</span>
+                            <span class="text-[11px] text-slate-400 mt-0.5">自动转为 Base64 嵌入，导出 HTML 后离线也能显示</span>
+                        </div>
                         <input id="heroFileInput" type="file" accept="image/*" class="hidden" onchange="handleHeroFileUpload(event)">
                     </label>
                 </div>
 
-                <button onclick="resetHeroToDefault()" class="w-full py-2 text-xs text-slate-500 hover:text-fjord border border-slate-200 rounded-xl hover:bg-slate-50 transition">
-                    恢复默认路径 (./image_fc1580.jpg)
-                </button>
+                <div class="flex items-center justify-between pt-2">
+                    <button onclick="resetHeroImage()" class="text-xs text-slate-500 hover:text-fjord underline">
+                        恢复默认极光渐变背景
+                    </button>
+                    <button onclick="closeModal('heroModal')" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-glacier transition">
+                        关闭
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- 使用说明弹窗 -->
-    <div id="helpModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-glacier-deep">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="font-serif text-lg font-semibold text-fjord">使用与分享指南</h3>
-                <button onclick="closeModal('helpModal')" class="text-slate-400 hover:text-slate-600">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
-                <p><strong>1. 更换头图：</strong>开启 <span class="px-1.5 py-0.5 bg-glacier text-fjord rounded font-medium">编辑模式</span> 后，点击头图右下角的 <strong>「更换头图」</strong> 按钮，可粘贴 GitHub Raw 链接，或直接上传本地照片（自动转 Base64 内嵌）。</p>
-                <p><strong>2. 在线编辑：</strong>点击任意虚线框即可修改文字；点击行程节点里的分类标签可在「景点 / 交通 / 餐饮 / 住宿 / 充电」之间循环切换。</p>
-                <p><strong>3. 发布分享：</strong>点击右上角 <strong>「分享 / 导出」→「下载最新独立 HTML 文件」</strong>，重命名为 <code>index.html</code> 上传到 GitHub Pages 即可公开访问。</p>
-            </div>
-            <button onclick="closeModal('helpModal')" class="mt-6 w-full py-2.5 bg-fjord text-white rounded-xl font-medium hover:bg-fjord-dark transition">我知道了</button>
-        </div>
-    </div>
-
-    <!-- 分享与数据管理弹窗 -->
-    <div id="dataModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-glacier-deep">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="font-serif text-lg font-semibold text-fjord flex items-center gap-2">
-                    <i data-lucide="share-2" class="w-5 h-5"></i> 分享与数据管理
+    <!-- 弹窗 2：分享 / 导出 / 重置 -->
+    <div id="dataModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
+        <div class="bg-cream rounded-2xl border border-glacier-deep shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 bg-white border-b border-glacier-deep flex items-center justify-between">
+                <h3 class="font-serif font-bold text-lg text-fjord flex items-center gap-2">
+                    <i data-lucide="share-2" class="w-5 h-5 text-aurora"></i>
+                    分享、导出与重置
                 </h3>
-                <button onclick="closeModal('dataModal')" class="text-slate-400 hover:text-slate-600">
+                <button onclick="closeModal('dataModal')" class="text-slate-400 hover:text-fjord p-1 rounded-lg">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
+            <div class="p-6 space-y-4">
+                <button onclick="exportStandaloneHtml()" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-fjord text-white font-medium text-sm hover:bg-fjord-dark transition shadow-sm">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    下载最新独立 HTML 文件
+                </button>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    导出的 HTML 会把你当前修改的所有文字、勾选状态及自定义头图（URL 或 Base64）完整内嵌。将文件重命名为 <b>index.html</b> 上传到 GitHub Pages 即可永久公开分享。
+                </p>
 
-            <div class="space-y-4">
-                <div class="p-4 bg-glacier/70 rounded-xl border border-glacier-deep">
-                    <h4 class="font-semibold text-fjord text-sm mb-1">推荐：下载最新独立 HTML 文件</h4>
-                    <p class="text-xs text-slate-600 mb-3">将当前全部行程数据及头图（包括 URL 或 Base64 内嵌图片）直接打包写入新的 HTML 文件，发给朋友或上传至 GitHub 即可直接展示最新版本。</p>
-                    <button onclick="exportStandaloneHTML()" class="w-full py-2.5 bg-fjord text-white rounded-lg text-sm font-medium hover:bg-fjord-dark transition flex items-center justify-center gap-2">
-                        <i data-lucide="download" class="w-4 h-4"></i> 下载最新独立 HTML 文件
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <button onclick="exportJSON()" class="py-2 px-3 border border-glacier-deep rounded-lg text-sm font-medium text-fjord hover:bg-glacier transition flex items-center justify-center gap-1.5">
-                        <i data-lucide="copy" class="w-4 h-4"></i> 导出 JSON
-                    </button>
-                    <button onclick="resetToDefault()" class="py-2 px-3 border border-red-200 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition flex items-center justify-center gap-1.5">
-                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i> 重置为默认模板
-                    </button>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-slate-500 mb-1.5">导入 JSON 数据：</label>
-                    <textarea id="importJsonArea" rows="3" placeholder="在此粘贴之前导出的 JSON 数据..." class="w-full text-xs p-2.5 border border-slate-200 rounded-lg focus:outline-none focus:border-fjord"></textarea>
-                    <button onclick="importJSON()" class="mt-2 w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-medium transition">
-                        导入并覆盖当前行程
+                <div class="border-t border-glacier-deep pt-4">
+                    <button onclick="openResetConfirm()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-sm font-medium transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        重置为默认模板
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 自定义确认弹窗（替代 alert/confirm） -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-glacier-deep">
-            <h3 class="font-serif text-base font-semibold text-fjord mb-2">请确认操作</h3>
-            <p id="confirmMsg" class="text-sm text-slate-600 mb-5"></p>
-            <div class="flex gap-3">
-                <button onclick="closeModal('confirmModal')" class="flex-1 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50 transition">取消</button>
-                <button id="confirmOkBtn" class="flex-1 py-2 rounded-xl bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition">确定</button>
+    <!-- 弹窗 3：重置确认 -->
+    <div id="confirmResetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl border border-glacier-deep shadow-2xl w-full max-w-sm p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h4 class="font-bold text-fjord text-lg">确定要重置吗？</h4>
+            <p class="text-sm text-slate-500">这会清除你在本地保存的所有文字修改与自定义头图，恢复到初始模板。</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeModal('confirmResetModal')" class="flex-1 py-2.5 rounded-xl border border-glacier-deep text-sm text-slate-600 hover:bg-glacier">取消</button>
+                <button onclick="performReset()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-medium hover:bg-rose-700">确认重置</button>
             </div>
         </div>
     </div>
 
-    <!-- Toast 提示 -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-fjord text-white text-sm px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center gap-2">
+    <!-- 轻量提示 Toast -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-fjord text-white text-sm shadow-lg flex items-center gap-2">
         <i data-lucide="check-circle" class="w-4 h-4 text-aurora"></i>
-        <span id="toastMsg">操作成功</span>
+        <span id="toastText">已保存</span>
     </div>
 
-    <!-- 预设完整行程数据 -->
-    <script id="initial-data" type="application/json">
-{
-  "meta": {
-    "badge": "北欧冬季极光 · 电车自驾手记",
-    "title": "2026 挪威北极圈冬季极光之旅（9天8晚）",
-    "subtitle": "杜塞尔多夫 (DUS) → 特罗姆瑟 (TOS) → 邮轮至斯沃尔韦尔 (SVJ) → 罗弗敦电车自驾 (Reine / Å / Gimsøya) → 哈尔斯塔/纳尔维克 (EVE)",
-    "dates": "2026年12月22日 – 12月30日",
-    "route": "航班 + 邮轮 + EV电车",
-    "travelers": "点击补充",
-    "heroImage": "./image_fc1580.jpg"
-  },
-  "flights": [
-    {
-      "id": "f1",
-      "direction": "去程航班",
-      "date": "2026年12月22日",
-      "airline": "Eurowings EW 9250",
-      "depCode": "DUS",
-      "depCity": "杜塞尔多夫",
-      "depTime": "时间待补充",
-      "depTerminal": "航站楼待补充",
-      "arrCode": "TOS",
-      "arrCity": "特罗姆瑟",
-      "arrTime": "时间待补充",
-      "arrTerminal": "主航站楼",
-      "pnr": "确认号待补充"
-    },
-    {
-      "id": "f2",
-      "direction": "回程航班（中转两次）",
-      "date": "2026年12月30日",
-      "airline": "SAS 北欧航空：SK 4079 → SK 1455 → SK 1621",
-      "depCode": "EVE",
-      "depCity": "哈尔斯塔/纳尔维克",
-      "depTime": "时间待补充",
-      "depTerminal": "主航站楼",
-      "arrCode": "DUS",
-      "arrCity": "杜塞尔多夫",
-      "arrTime": "时间待补充",
-      "arrTerminal": "航站楼待补充",
-      "pnr": "确认号待补充"
-    },
-    {
-      "id": "f3",
-      "direction": "北极圈邮轮 / 轮渡",
-      "date": "12/23晚 → 12/24晚",
-      "airline": "Hurtigruten / Havila 南下航线",
-      "depCode": "TOS",
-      "depCity": "特罗姆瑟码头",
-      "depTime": "22:30 出发去码头",
-      "depTerminal": "邮轮码头",
-      "arrCode": "SVJ",
-      "arrCity": "斯沃尔韦尔",
-      "arrTime": "12/24 晚上抵达",
-      "arrTerminal": "SVJ 港口",
-      "pnr": "舱位号待补充"
-    },
-    {
-      "id": "f4",
-      "direction": "新能源电车自驾 (EV Rental)",
-      "date": "12/26上午 – 12/29",
-      "airline": "SVJ 取/还电车 · App：ElbilAppen / Elton / Mer / Tesla / Eviny",
-      "depCode": "SVJ",
-      "depCity": "斯沃尔韦尔取电车",
-      "depTime": "12/26 上午",
-      "depTerminal": "雪地胎 + 电池预热",
-      "arrCode": "EVE",
-      "arrCity": "SVJ还车 → 接驳EVE",
-      "arrTime": "12/29 当天",
-      "arrTerminal": "建议出发前充满电",
-      "pnr": "租车单号待补充"
-    }
-  ],
-  "hotels": [
-    {
-      "id": "h1",
-      "city": "特罗姆瑟 Tromsø",
-      "name": "特罗姆瑟市区酒店（待补充）",
-      "dates": "12/22 – 12/23 (1晚)",
-      "address": "Storgata / 市中心周边",
-      "bookingNo": "确认号待补充"
-    },
-    {
-      "id": "h2",
-      "city": "TOS → SVJ 海上",
-      "name": "Hurtigruten / Havila 邮轮船舱",
-      "dates": "12/23 – 12/24 (1晚)",
-      "address": "特罗姆瑟南下斯沃尔韦尔航线",
-      "bookingNo": "舱位号待补充"
-    },
-    {
-      "id": "h3",
-      "city": "斯沃尔韦尔 Svolvær",
-      "name": "SVJ 市区酒店（待补充）",
-      "dates": "12/24 – 12/26 (2晚)",
-      "address": "斯沃尔韦尔港湾周边（可顺路补电）",
-      "bookingNo": "确认号待补充"
-    },
-    {
-      "id": "h4",
-      "city": "雷讷 Reine",
-      "name": "Reine 特色渔屋 Rorbu（待补充）",
-      "dates": "12/26 – 12/28 (2晚)",
-      "address": "Reine / Hamnøy 周边",
-      "bookingNo": "确认号待补充"
-    },
-    {
-      "id": "h5",
-      "city": "金斯岛 Gimsøya",
-      "name": "Gimsøya 极光住宿（待补充）",
-      "dates": "12/28 – 12/29 (1晚)",
-      "address": "Gimsøy Church 及西侧开阔海岸",
-      "bookingNo": "确认号待补充"
-    },
-    {
-      "id": "h6",
-      "city": "EVE 机场附近",
-      "name": "EVE 机场酒店（待补充）",
-      "dates": "12/29 – 12/30 (1晚)",
-      "address": "方便次日 SAS 航班返程",
-      "bookingNo": "确认号待补充"
-    }
-  ],
-  "days": [
-    {
-      "id": "d1",
-      "dayLabel": "Day 1",
-      "date": "12/22",
-      "title": "特罗姆瑟抵达与初打卡",
-      "city": "杜塞尔多夫 → 特罗姆瑟",
-      "items": [
-        { "id": "i101", "time": "抵达", "location": "搭乘 Eurowings EW 9250 抵达 TOS", "type": "交通", "theme": "fjord", "photoUrl": "", "note": "从杜塞尔多夫 (DUS) 飞抵特罗姆瑟 (TOS)。" },
-        { "id": "i102", "time": "晚餐", "location": "世界最北麦当劳 (McDonald's Tromsø)", "type": "餐饮", "theme": "burger", "photoUrl": "", "note": "位于 Storgata 70，打卡世界最北麦当劳并享用晚餐。" },
-        { "id": "i103", "time": "晚上", "location": "最小酒吧 (Raketten Bar & Pølse)", "type": "餐饮", "theme": "bar", "photoUrl": "", "note": "老报亭改建的迷你酒吧/热狗摊，打卡拍照。" }
-      ]
-    },
-    {
-      "id": "d2",
-      "dayLabel": "Day 2",
-      "date": "12/23",
-      "title": "特罗姆瑟全景与夜登邮轮",
-      "city": "特罗姆瑟 → 码头登船",
-      "items": [
-        { "id": "i201", "time": "09:00", "location": "市区出发 → 最小酒吧 & 港口 (Tromsø Havn)", "type": "景点", "theme": "harbor", "photoUrl": "", "note": "09:00 出发，经过 Raketten Bar 方向，打卡蓝调时刻港口风光。" },
-        { "id": "i202", "time": "上午", "location": "北极之门 (Arctic Cathedral · 白天/蓝调景)", "type": "景点", "theme": "cathedral", "photoUrl": "", "note": "拍摄北极之门外观与峡湾构图。" },
-        { "id": "i203", "time": "上午", "location": "过桥打卡特罗姆瑟大教堂 (Tromsø Cathedral)", "type": "景点", "theme": "church", "photoUrl": "", "note": "木质大教堂，留意冬季开放时间。" },
-        { "id": "i204", "time": "11:00", "location": "Fjellheisen 缆车站上山看全景", "type": "景点", "theme": "cablecar", "photoUrl": "", "note": "11:00 乘缆车上山，俯瞰特罗姆瑟峡湾全景与暮光。" },
-        { "id": "i205", "time": "15:00", "location": "下山回市区吃晚饭", "type": "餐饮", "theme": "fjord", "photoUrl": "", "note": "15:00 下山返回市中心用餐休息。" },
-        { "id": "i206", "time": "傍晚", "location": "北极之门夜景 & 逛 Storgata", "type": "景点", "theme": "aurora", "photoUrl": "", "note": "欣赏亮灯后的北极之门夜景，在 Storgata 随意逛街。" },
-        { "id": "i207", "time": "22:30", "location": "前往码头准备登船", "type": "交通", "theme": "cruise", "photoUrl": "", "note": "搭乘 Hurtigruten / Havila 邮轮南下前往斯沃尔韦尔 (SVJ)。" }
-      ]
-    },
-    {
-      "id": "d3",
-      "dayLabel": "Day 3",
-      "date": "12/24",
-      "title": "海上航行 → 斯沃尔韦尔 (SVJ)",
-      "city": "海上 → SVJ",
-      "items": [
-        { "id": "i301", "time": "白天", "location": "Hurtigruten / Havila 北极海岸航行", "type": "景点", "theme": "cruise", "photoUrl": "", "note": "沿北极海岸线南下，欣赏雪山与峡湾风光。" },
-        { "id": "i302", "time": "晚上", "location": "抵达斯沃尔韦尔 (SVJ) & 平安夜晚餐提示", "type": "住宿", "theme": "harbor", "photoUrl": "", "note": "晚上抵达 SVJ 入住；12/24 平安夜餐厅营业有限，建议提前预订晚餐。" }
-      ]
-    },
-    {
-      "id": "d4",
-      "dayLabel": "Day 4",
-      "date": "12/25",
-      "title": "斯沃尔韦尔 City Walk",
-      "city": "斯沃尔韦尔 (SVJ)",
-      "items": [
-        { "id": "i401", "time": "白天", "location": "SVJ 市区漫步（港湾、鳕鱼干架）", "type": "景点", "theme": "harbor", "photoUrl": "", "note": "慢节奏探索码头、木质渔架与小镇街景。" },
-        { "id": "i402", "time": "晚上", "location": "港湾周边守候极光", "type": "景点", "theme": "aurora", "photoUrl": "", "note": "查看极光预测 App，在低光污染岸边观察极光。" }
-      ]
-    },
-    {
-      "id": "d5",
-      "dayLabel": "Day 5",
-      "date": "12/26",
-      "title": "提取电车 → 亨宁斯维尔 → Reine",
-      "city": "SVJ → 灯塔 → 亨宁斯维尔 → Reine",
-      "items": [
-        { "id": "i501", "time": "上午", "location": "SVJ 提取电车（确认满电出发）", "type": "充电", "theme": "ev", "photoUrl": "", "note": "确认雪地胎、电池预热功能，确保 100% 电量出发。" },
-        { "id": "i502", "time": "上午", "location": "海岸灯塔打卡", "type": "景点", "theme": "lighthouse", "photoUrl": "", "note": "沿途打卡灯塔与海湾观景点。" },
-        { "id": "i503", "time": "中午", "location": "亨宁斯维尔 (Henningsvær)", "type": "景点", "theme": "fjord", "photoUrl": "", "note": "打卡海上足球场与渔村港湾。" },
-        { "id": "i504", "time": "傍晚", "location": "抵达 Reine 入住（连住2晚）", "type": "住宿", "theme": "rorbu", "photoUrl": "", "note": "入住 Reine 渔屋，留意冬季低温续航。" }
-      ]
-    },
-    {
-      "id": "d6",
-      "dayLabel": "Day 6",
-      "date": "12/27",
-      "title": "Reine、Å 镇与经典观景点",
-      "city": "Reine / Å 镇",
-      "items": [
-        { "id": "i601", "time": "上午", "location": "Hamnøy & Sakrisøya 观景台", "type": "景点", "theme": "rorbu", "photoUrl": "", "note": "经典红色渔屋、黄屋与雪山倒影机位。" },
-        { "id": "i602", "time": "下午", "location": "Å 镇（E10 公路尽头） & Fredvang 桥梁群", "type": "景点", "theme": "fjord", "photoUrl": "", "note": "探访 E10 尽头 Å 镇并拍摄桥梁群；补电可在 Leknes 或 Reine 周边提前规划。" },
-        { "id": "i603", "time": "补能", "location": "Leknes / Reine 沿途补电确认", "type": "充电", "theme": "ev", "photoUrl": "", "note": "建议使用 ElbilAppen / Elton / Eviny / Mer / Tesla 查看实时空闲快充桩。" }
-      ]
-    },
-    {
-      "id": "d7",
-      "dayLabel": "Day 7",
-      "date": "12/28",
-      "title": "西海岸线 → Gimsøya 极光夜",
-      "city": "Reine → 西海岸 → Gimsøya",
-      "items": [
-        { "id": "i701", "time": "白天", "location": "Ramberg / Flakstad 海滩（可选绕行 Haukland & Uttakleiv）", "type": "景点", "theme": "fjord", "photoUrl": "", "note": "极夜蓝调时刻欣赏白沙海湾与雪峰。" },
-        { "id": "i702", "time": "傍晚", "location": "抵达 Gimsøya 入住 & Gimsøy Church 极光观察", "type": "住宿", "theme": "church", "photoUrl": "", "note": "金斯岛视野开阔，非常适合夜间拍摄极光。" }
-      ]
-    },
-    {
-      "id": "d8",
-      "dayLabel": "Day 8",
-      "date": "12/29",
-      "title": "返回 SVJ 还电车 → EVE 机场",
-      "city": "Gimsøya → SVJ → EVE",
-      "items": [
-        { "id": "i801", "time": "上午", "location": "返回 SVJ 补电并归还电车", "type": "充电", "theme": "ev", "photoUrl": "", "note": "提前预留快充与验车时间，按合同要求还车。" },
-        { "id": "i802", "time": "下午", "location": "搭乘机场大巴/接驳车前往 EVE", "type": "交通", "theme": "fjord", "photoUrl": "", "note": "前往哈尔斯塔/纳尔维克 (EVE) 机场周边入住休息。" }
-      ]
-    },
-    {
-      "id": "d9",
-      "dayLabel": "Day 9",
-      "date": "12/30",
-      "title": "返程杜塞尔多夫",
-      "city": "EVE → DUS",
-      "items": [
-        { "id": "i901", "time": "全天", "location": "搭乘 SAS 返程（SK 4079 → SK 1455 → SK 1621）", "type": "交通", "theme": "fjord", "photoUrl": "", "note": "中转两次返回杜塞尔多夫 (DUS)，留意转机衔接与行李直挂。" }
-      ]
-    }
-  ],
-  "checklist": [
-    { "id": "c1", "text": "护照 / 申根签证或居留卡 + 驾照原件", "checked": false },
-    { "id": "c2", "text": "电车充电 App：ElbilAppen / Elton / Mer / Tesla / Eviny", "checked": false },
-    { "id": "c3", "text": "保暖装备（羽绒服、防风外层、冰爪、暖宝宝、手套）", "checked": false },
-    { "id": "c4", "text": "欧标转换插头、充电宝与低温备用相机电池", "checked": false },
-    { "id": "c5", "text": "轮渡（Hurtigruten / Havila）与租车确认单", "checked": false }
-  ],
-  "notes": "• 冬季电车贴士：零下低温下实际续航通常会打折，出发前尽量利用插电状态预热电池，电量剩 20%–30% 时提前寻找快充。\n• 必备充电 App：ElbilAppen、Elton、Mer、Tesla、Eviny（建议提前绑卡测试）。\n• 平安夜与路况提醒：12/24 晚上到达 SVJ 请提前确认餐厅营业；冬季路面易结冰，请保持雪地胎并放慢车速。"
-}
-    </script>
+    <!-- 内嵌状态脚本：导出独立 HTML 时会自动更新这一段 -->
+    <script id="embedded-state-script" type="application/json">null</script>
 
     <script>
-        const STORAGE_KEY = 'norway_trip_2026_v3';
-        let tripData = null;
-        let isEditing = false;
-        let pendingConfirmAction = null;
+        const STORAGE_KEY = 'norway_itinerary_2026_v3';
 
-        const typeStyles = {
-            '景点': 'bg-emerald-50/90 text-emerald-700 border-emerald-200',
-            '交通': 'bg-sky-50/90 text-sky-700 border-sky-200',
-            '餐饮': 'bg-amber-50/90 text-amber-700 border-amber-200',
-            '住宿': 'bg-indigo-50/90 text-indigo-700 border-indigo-200',
-            '充电': 'bg-teal-50/90 text-teal-700 border-teal-200',
+        const DEFAULT_DATA = {
+            meta: {
+                badge: '9天8晚 · 冬季极光与电车自驾',
+                title: '2026 挪威北极圈冬季极光之旅',
+                subtitle: '2026年12月22日 – 12月30日 · 杜塞尔多夫 (DUS) ⇄ 特罗姆瑟 (TOS) · 峡湾邮轮 · 罗弗敦群岛电车环线',
+                heroImage: ''
+            },
+            flights: {
+                outbound: {
+                    code: 'Eurowings EW 9250',
+                    route: '杜塞尔多夫 (DUS) → 特罗姆瑟 (TOS)',
+                    note: '抵达后前往市区，打卡最北麦当劳与最小酒吧 Raketten Bar。'
+                },
+                return: {
+                    code: 'SAS · 2 次中转',
+                    route: 'EVE → DUS (SK 4079 → SK 1455 → SK 1621)',
+                    note: '12/29 斯沃尔韦尔还车后乘巴士前往 EVE 机场附近入住，次日早班起飞。'
+                }
+            },
+            ev: {
+                title: '罗弗敦冬季电车提示',
+                tips: '提前下载 ElbilAppen / Mer / Tesla；低温续航打折，建议电量剩 25%–30% 即补能；出发前开启电池预热与座舱升温，确认配备钉胎（Studded Tires）。'
+            },
+            days: [
+                {
+                    date: '12/22',
+                    weekday: '周二',
+                    location: '特罗姆瑟 Tromsø',
+                    theme: '抵达与北极初印象',
+                    items: [
+                        { time: '抵达后', title: '乘坐 EW 9250 抵达特罗姆瑟并办理入住', note: '从机场前往市区，先放下行李轻装出发。' },
+                        { time: '晚餐', title: '打卡世界最北麦当劳 (McDonald’s Tromsø)', note: '地址：Storgata 70，顺便解决第一顿晚餐。' },
+                        { time: '饭后', title: '打卡最小酒吧 Raketten Bar & Pølse', note: '市中心老报亭改建的热狗摊与小酒馆。' }
+                    ]
+                },
+                {
+                    date: '12/23',
+                    weekday: '周三',
+                    location: '特罗姆瑟 → 邮轮南下',
+                    theme: '蓝调时刻动线与深夜登船',
+                    items: [
+                        { time: '09:00', title: '出发 → 经过 Raketten Bar → 特罗姆瑟港口 (Tromsø Havn)', note: '极夜蓝调时段的港湾渔船与海景。' },
+                        { time: '09:30', title: '北极之门 / 北极大教堂 (Arctic Cathedral) 白天外观', note: '远眺标志性三角形建筑与峡湾构图。' },
+                        { time: '10:15', title: '过桥返回主岛打卡特罗姆瑟木质大教堂 (Tromsø Cathedral)', note: '留意冬季开放时段，外观拍照同样出片。' },
+                        { time: '11:00', title: '抵达 Fjellheisen 缆车站上山', note: '刚好覆盖 12 月极夜前后最柔和的暮光/蓝调层次。' },
+                        { time: '15:00', title: '乘缆车下山 → 回市区吃晚饭', note: '在主岛 Storgata 周边逛逛、补给保暖物资。' },
+                        { time: '傍晚', title: '补看北极之门夜景', note: '灯光映衬下的峡湾夜景非常值得二刷。' },
+                        { time: '22:30', title: '准备出发前往码头登船', note: '乘坐南下 Hurtigruten / Havila 邮轮前往斯沃尔韦尔 (SVJ)。' }
+                    ]
+                },
+                {
+                    date: '12/24',
+                    weekday: '周四 · 平安夜',
+                    location: '峡湾航行 → 斯沃尔韦尔 (SVJ)',
+                    theme: '海上极夜航行',
+                    items: [
+                        { time: '全天', title: '沿海邮轮穿梭峡湾与群岛', note: '可在甲板或观景廊赏雪山与极夜微光。' },
+                        { time: '傍晚', title: '抵达斯沃尔韦尔 (Svolvær / SVJ)', note: '平安夜提示：超市与多数餐厅提前打烊或休息，建议提前预订晚餐或自备食材。' }
+                    ]
+                },
+                {
+                    date: '12/25',
+                    weekday: '周五 · 圣诞节',
+                    location: '斯沃尔韦尔 Svolvær',
+                    theme: '慢节奏小镇漫步',
+                    items: [
+                        { time: '全天', title: '斯沃尔韦尔市区与港口漫步', note: '打卡海边标志性的木质晾鱼架 (Fish Drying Racks) 与雪山港湾倒影。' }
+                    ]
+                },
+                {
+                    date: '12/26',
+                    weekday: '周六',
+                    location: '斯沃尔韦尔 → 亨宁斯韦尔 → 雷讷',
+                    theme: '提取电车 · 罗弗敦自驾启程',
+                    items: [
+                        { time: '上午', title: '提取 EV 电动租赁车', note: '检查钉胎、充电线缆与随车雪刷；确认满电出发，沿途关注 ElbilAppen / Mer / Tesla 充电桩。' },
+                        { time: '顺路', title: '斯沃尔韦尔灯塔 (Svolvær Lighthouse)', note: '适合快速停车打卡海景。' },
+                        { time: '中午', title: '亨宁斯韦尔 (Henningsvær)', note: '必看海边网红足球场与色彩明亮的港口渔村。' },
+                        { time: '下午', title: '驾车前往雷讷 (Reine) 并入住', note: '连住 2 晚，方便深度拍摄南罗弗敦经典机位与追极光。' }
+                    ]
+                },
+                {
+                    date: '12/27–12/28',
+                    weekday: '周日–周一',
+                    location: '南罗弗敦 → 耶姆瑟岛 (Gimsøya)',
+                    theme: '核心景观与极光追猎',
+                    items: [
+                        { time: '12/27', title: '雷讷 (Reine) · 奥镇 (Å) · 哈姆讷伊 (Hamnøy) & 萨克里斯岛 (Sakrisøya)', note: '罗弗敦明信片级经典机位集中日，注意冬季日照短，卡准蓝调时间。' },
+                        { time: '12/28 白天', title: '弗雷德旺双桥 (Fredvang Bridges) · 兰贝格/弗拉克stad 海岸 · 豪克兰与乌塔克莱夫海滩', note: '沿 E10 一路向北游玩，中途记得在 Leknes 等城镇给电车补能。' },
+                        { time: '12/28 傍晚', title: '前往耶姆瑟岛 (Gimsøya) 入住', note: '光污染极低，夜探耶姆瑟教堂 (Gimsøy Church) 守候极光。' }
+                    ]
+                },
+                {
+                    date: '12/29',
+                    weekday: '周二',
+                    location: '斯沃尔韦尔 (SVJ) → EVE 机场周边',
+                    theme: '还车与返程衔接',
+                    items: [
+                        { time: '上午', title: '返回斯沃尔韦尔 (SVJ) 归还 EV 电车', note: '提前留足时间检查车身并按租车公司要求补电。' },
+                        { time: '下午', title: '搭乘巴士/接驳前往哈斯塔/纳尔维克机场 (EVE) 周边', note: '当晚入住机场附近酒店，为次日早班航班做准备。' }
+                    ]
+                },
+                {
+                    date: '12/30',
+                    weekday: '周三',
+                    location: 'EVE → DUS',
+                    theme: '平安返程',
+                    items: [
+                        { time: '全天', title: '从 EVE 乘 SAS 航班返回杜塞尔多夫 (DUS)', note: '航班组合：SK 4079 → SK 1455 → SK 1621（两次中转，预留充足转机时间）。' }
+                    ]
+                }
+            ],
+            checklist: [
+                { text: '下载 ElbilAppen / Mer / Tesla 等挪威充电 App 并绑定外币信用卡', done: false },
+                { text: '检查国际驾照/驾照翻译件、护照与申根证件', done: false },
+                { text: '确认租车包含冬季钉胎（Studded Tires）及高额保险', done: false },
+                { text: '准备防风防水冲锋衣、羊毛底层、雪地靴与冰爪', done: false },
+                { text: '携带头灯/手电筒、暖宝宝、相机备用电池（防低温掉电）', done: false },
+                { text: '平安夜 (12/24) 与圣诞节 (12/25) 提前规划餐食/备用干粮', done: false },
+                { text: '保存 Hurtigruten / Havila 邮轮确认单及登船码头地址', done: false },
+                { text: '关注极光预报 App（如 Aurora / Yr 天气云层图）', done: false }
+            ]
         };
 
-        function getSpotIllustration(theme = 'fjord') {
-            const palettes = {
-                burger: { bg: '#F7ECE6', accent: '#D89B72', roof: '#B86B52', icon: '🍔' },
-                bar: { bg: '#ECEFF6', accent: '#8FA6C4', roof: '#5E7899', icon: '🥂' },
-                harbor: { bg: '#E6EFF5', accent: '#7FA1BE', roof: '#4D6F8E', icon: '⚓' },
-                cathedral: { bg: '#EAF1F7', accent: '#9AB7D3', roof: '#5C7FA1', icon: '△' },
-                church: { bg: '#F3ECEA', accent: '#C69D96', roof: '#8B6560', icon: '⛪' },
-                cablecar: { bg: '#E8EEF5', accent: '#85A3C1', roof: '#4E6D8C', icon: '🚡' },
-                aurora: { bg: '#E4F4F1', accent: '#6FC7B8', roof: '#2E6F73', icon: '✦' },
-                cruise: { bg: '#E5EEF5', accent: '#779BB9', roof: '#1E3A5F', icon: '🚢' },
-                ev: { bg: '#E4F3EF', accent: '#6FC7B8', roof: '#1E5F54', icon: '⚡' },
-                lighthouse: { bg: '#F6EAE8', accent: '#D48A82', roof: '#9E544E', icon: '🗼' },
-                rorbu: { bg: '#F6EAE8', accent: '#C87D7B', roof: '#8A4E4E', icon: '⌂' },
-                fjord: { bg: '#EBF4F8', accent: '#89A8C4', roof: '#1E3A5F', icon: '❄' },
-            };
-            const p = palettes[theme] || palettes.fjord;
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="112" viewBox="0 0 160 112">
-                <rect width="160" height="112" rx="14" fill="${p.bg}"/>
-                <path d="M0,78 Q42,60 80,76 T160,74 L160,112 L0,112 Z" fill="${p.accent}" opacity="0.35"/>
-                <polygon points="18,78 48,46 78,78" fill="#FFFFFF" opacity="0.78"/>
-                <polygon points="88,78 122,40 150,78" fill="#FFFFFF" opacity="0.62"/>
-                <rect x="64" y="64" width="32" height="20" rx="4" fill="${p.roof}" opacity="0.88"/>
-                <text x="80" y="34" text-anchor="middle" font-size="18" fill="${p.roof}">${p.icon}</text>
-            </svg>`;
-            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-        }
+        let state = loadState();
+        let isEditing = false;
 
-        function initApp() {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                try {
-                    tripData = JSON.parse(saved);
-                } catch (e) {
-                    tripData = JSON.parse(document.getElementById('initial-data').textContent);
-                }
-            } else {
-                tripData = JSON.parse(document.getElementById('initial-data').textContent);
-            }
-            renderAll();
-            bindStaticEditableFields();
-        }
-
-        function saveData() {
+        function loadState() {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(tripData));
+                const embeddedEl = document.getElementById('embedded-state-script');
+                if (embeddedEl && embeddedEl.textContent && embeddedEl.textContent.trim() !== 'null') {
+                    return JSON.parse(embeddedEl.textContent);
+                }
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) return JSON.parse(saved);
             } catch (e) {
-                showToast('存储空间不足：本地图片可能过大，建议改用图片链接');
+                console.warn('读取本地存档失败，使用默认模板:', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                showToast('存储空间已满（建议压缩上传的头图）');
             }
         }
 
-        function bindStaticEditableFields() {
-            document.querySelectorAll('[data-field]').forEach(el => {
-                el.addEventListener('blur', () => {
-                    const path = el.getAttribute('data-field').split('.');
-                    if (path.length === 2) tripData[path[0]][path[1]] = el.innerText.trim();
-                    else if (path.length === 1) tripData[path[0]] = el.innerText;
-                    saveData();
-                });
-            });
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2600);
         }
 
-        function renderAll() {
-            document.querySelectorAll('[data-field]').forEach(el => {
-                const path = el.getAttribute('data-field').split('.');
-                if (path.length === 2) el.innerText = tripData[path[0]][path[1]] || '';
-                else if (path.length === 1) el.innerText = tripData[path[0]] || '';
-            });
-            applyHeroImage();
-            const dCount = tripData.days.length;
-            document.getElementById('heroDaysCount').innerText = `${dCount} 天 ${Math.max(0, dCount - 1)} 晚`;
-            renderFlights();
-            renderHotels();
-            renderDayTabs();
-            renderDays();
-            renderChecklist();
-            applyEditState();
-            lucide.createIcons();
+        function renderHeroImage() {
+            const img = document.getElementById('heroBgImage');
+            const svg = document.getElementById('heroFallbackSvg');
+            const url = (state.meta.heroImage || '').trim();
+            if (url) {
+                img.src = url;
+                img.classList.remove('hidden');
+                svg.classList.add('hidden');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                svg.classList.remove('hidden');
+            }
         }
 
         function handleHeroImageError() {
-            document.getElementById('heroBgImage').classList.add('hidden');
-            document.getElementById('heroFallbackSvg').classList.remove('hidden');
+            const img = document.getElementById('heroBgImage');
+            const svg = document.getElementById('heroFallbackSvg');
+            img.classList.add('hidden');
+            svg.classList.remove('hidden');
+            showToast('图片链接加载失败，已暂时显示默认极光背景');
         }
 
-        function applyHeroImage() {
-            const heroImg = document.getElementById('heroBgImage');
-            const fallbackSvg = document.getElementById('heroFallbackSvg');
-            const url = (tripData.meta && tripData.meta.heroImage) ? tripData.meta.heroImage.trim() : './image_fc1580.jpg';
-            if (!heroImg || !fallbackSvg) return;
-            if (!url) {
-                heroImg.classList.add('hidden');
-                fallbackSvg.classList.remove('hidden');
-                return;
+        function renderBoundFields() {
+            document.querySelectorAll('[data-bind]').forEach(el => {
+                const path = el.getAttribute('data-bind').split('.');
+                let val = state;
+                for (const key of path) val = val ? val[key] : '';
+                el.textContent = val || '';
+                el.setAttribute('contenteditable', isEditing ? 'true' : 'false');
+                el.oninput = () => {
+                    let target = state;
+                    for (let i = 0; i < path.length - 1; i++) target = target[path[i]];
+                    target[path[path.length - 1]] = el.textContent;
+                    saveState();
+                };
+            });
+        }
+
+        function renderItinerary() {
+            const container = document.getElementById('itineraryList');
+            container.innerHTML = '';
+
+            state.days.forEach((day, dIdx) => {
+                const card = document.createElement('article');
+                card.className = 'editorial-card rounded-2xl overflow-hidden';
+
+                const header = document.createElement('div');
+                header.className = 'px-5 py-4 bg-glacier/55 border-b border-glacier-deep flex flex-wrap items-center justify-between gap-2';
+                header.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-xl bg-fjord text-white font-bold text-sm" contenteditable="${isEditing}" data-day="${dIdx}" data-field="date">${escapeHtml(day.date)}</span>
+                        <div>
+                            <div class="font-bold text-fjord text-base" contenteditable="${isEditing}" data-day="${dIdx}" data-field="location">${escapeHtml(day.location)}</div>
+                            <div class="text-xs text-slate-500"><span contenteditable="${isEditing}" data-day="${dIdx}" data-field="weekday">${escapeHtml(day.weekday)}</span> · <span contenteditable="${isEditing}" data-day="${dIdx}" data-field="theme">${escapeHtml(day.theme)}</span></div>
+                        </div>
+                    </div>
+                    <button onclick="addItineraryItem(${dIdx})" class="edit-only inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-glacier-deep text-xs text-fjord hover:bg-glacier transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> 添加节点
+                    </button>
+                `;
+
+                const list = document.createElement('div');
+                list.className = 'p-5 space-y-3.5';
+
+                day.items.forEach((item, iIdx) => {
+                    const row = document.createElement('div');
+                    row.className = 'flex items-start gap-3 pb-3 border-b border-glacier-deep/60 last:border-b-0 last:pb-0';
+                    row.innerHTML = `
+                        <span class="shrink-0 w-20 text-xs font-semibold text-fjord bg-glacier px-2 py-1 rounded-lg text-center mt-0.5" contenteditable="${isEditing}" data-day="${dIdx}" data-item="${iIdx}" data-field="time">${escapeHtml(item.time)}</span>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-semibold text-slate-800 text-sm sm:text-base" contenteditable="${isEditing}" data-day="${dIdx}" data-item="${iIdx}" data-field="title">${escapeHtml(item.title)}</div>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5 leading-relaxed" contenteditable="${isEditing}" data-day="${dIdx}" data-item="${iIdx}" data-field="note">${escapeHtml(item.note)}</p>
+                        </div>
+                        <button onclick="removeItineraryItem(${dIdx}, ${iIdx})" class="edit-only p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition" title="删除此节点">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    `;
+                    list.appendChild(row);
+                });
+
+                card.appendChild(header);
+                card.appendChild(list);
+                container.appendChild(card);
+            });
+
+            container.querySelectorAll('[contenteditable]').forEach(el => {
+                el.oninput = () => {
+                    const dIdx = parseInt(el.getAttribute('data-day'), 10);
+                    const iIdx = el.getAttribute('data-item');
+                    const field = el.getAttribute('data-field');
+                    if (iIdx !== null) {
+                        state.days[dIdx].items[parseInt(iIdx, 10)][field] = el.textContent;
+                    } else {
+                        state.days[dIdx][field] = el.textContent;
+                    }
+                    saveState();
+                };
+            });
+
+            lucide.createIcons();
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklistContainer');
+            container.innerHTML = '';
+            state.checklist.forEach((item, idx) => {
+                const label = document.createElement('label');
+                label.className = 'check-item flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-glacier-deep/80 hover:border-aurora transition cursor-pointer';
+                label.innerHTML = `
+                    <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCheck(${idx}, this.checked)"
+                           class="mt-1 w-4 h-4 accent-fjord rounded cursor-pointer shrink-0">
+                    <span class="flex-1 text-sm text-slate-700 leading-snug" contenteditable="${isEditing}" data-check="${idx}">${escapeHtml(item.text)}</span>
+                    <button type="button" onclick="removeChecklistItem(${idx}); event.preventDefault();" class="edit-only text-slate-400 hover:text-rose-600 p-0.5 shrink-0">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                `;
+                container.appendChild(label);
+            });
+
+            container.querySelectorAll('[data-check]').forEach(el => {
+                el.oninput = () => {
+                    state.checklist[parseInt(el.getAttribute('data-check'), 10)].text = el.textContent;
+                    saveState();
+                };
+            });
+
+            lucide.createIcons();
+        }
+
+        function toggleCheck(idx, checked) {
+            state.checklist[idx].done = checked;
+            saveState();
+        }
+
+        function addChecklistItem() {
+            state.checklist.push({ text: '新增准备事项（点击修改）', done: false });
+            saveState();
+            renderChecklist();
+        }
+
+        function removeChecklistItem(idx) {
+            state.checklist.splice(idx, 1);
+            saveState();
+            renderChecklist();
+        }
+
+        function addItineraryItem(dIdx) {
+            state.days[dIdx].items.push({ time: '时间', title: '新行程节点', note: '补充地点说明或充电提示' });
+            saveState();
+            renderItinerary();
+        }
+
+        function removeItineraryItem(dIdx, iIdx) {
+            state.days[dIdx].items.splice(iIdx, 1);
+            saveState();
+            renderItinerary();
+        }
+
+        function toggleEditMode() {
+            isEditing = !isEditing;
+            document.body.classList.toggle('editing', isEditing);
+            document.getElementById('editBanner').classList.toggle('hidden', !isEditing);
+            const btn = document.getElementById('editToggleBtn');
+            const text = document.getElementById('editToggleText');
+            if (isEditing) {
+                btn.classList.remove('bg-glacier', 'text-fjord');
+                btn.classList.add('bg-fjord', 'text-white');
+                text.textContent = '完成编辑';
+            } else {
+                btn.classList.add('bg-glacier', 'text-fjord');
+                btn.classList.remove('bg-fjord', 'text-white');
+                text.textContent = '编辑模式';
+                showToast('所有修改已自动保存');
             }
-            fallbackSvg.classList.add('hidden');
-            heroImg.classList.remove('hidden');
-            heroImg.src = url;
+            renderBoundFields();
+            renderItinerary();
+            renderChecklist();
         }
 
-        function openHeroModal() {
-            const current = (tripData.meta && tripData.meta.heroImage) ? tripData.meta.heroImage : '';
-            document.getElementById('heroUrlInput').value = current.startsWith('data:') ? '' : current;
-            openModal('heroModal');
+        function openModal(id) {
+            if (id === 'heroModal') {
+                document.getElementById('heroUrlInput').value =
+                    (state.meta.heroImage && !state.meta.heroImage.startsWith('data:')) ? state.meta.heroImage : '';
+            }
+            document.getElementById(id).classList.remove('hidden');
+            lucide.createIcons();
         }
 
-        function applyHeroUrlFromModal() {
-            const val = document.getElementById('heroUrlInput').value.trim();
-            if (!val) {
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function applyHeroUrl() {
+            const url = document.getElementById('heroUrlInput').value.trim();
+            if (!url) {
                 showToast('请先粘贴有效的图片链接');
                 return;
             }
-            tripData.meta.heroImage = val;
-            saveData();
-            applyHeroImage();
+            state.meta.heroImage = url;
+            saveState();
+            renderHeroImage();
             closeModal('heroModal');
-            showToast('头图链接已更新！');
+            showToast('头图链接已更新');
         }
 
         function handleHeroFileUpload(event) {
@@ -785,345 +762,83 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(e) {
-                tripData.meta.heroImage = e.target.result;
-                saveData();
-                applyHeroImage();
+                state.meta.heroImage = e.target.result; // Base64 Data URL
+                saveState();
+                renderHeroImage();
                 closeModal('heroModal');
-                showToast('本地图片已内嵌为头图！');
+                showToast('本地图片已内嵌并设为头图');
             };
             reader.readAsDataURL(file);
             event.target.value = '';
         }
 
-        function resetHeroToDefault() {
-            tripData.meta.heroImage = './image_fc1580.jpg';
-            saveData();
-            applyHeroImage();
+        function resetHeroImage() {
+            state.meta.heroImage = '';
+            saveState();
+            renderHeroImage();
             closeModal('heroModal');
-            showToast('已恢复默认头图路径');
+            showToast('已恢复默认极光渐变头图');
         }
 
-        function renderFlights() {
-            document.getElementById('flightsContainer').innerHTML = tripData.flights.map((f, idx) => `
-                <div class="editorial-card rounded-2xl p-5 relative">
-                    <button onclick="askConfirm('确定要删除这张交通卡片吗？', () => { tripData.flights.splice(${idx}, 1); saveData(); renderFlights(); applyEditState(); lucide.createIcons(); })" class="edit-only absolute top-3 right-3 p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </button>
-                    <div class="flex items-center justify-between mb-3 pr-8">
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-glacier text-fjord" contenteditable="false" onblur="updateFlight(${idx}, 'direction', this.innerText)">${f.direction}</span>
-                        <span class="text-xs text-slate-500 font-medium" contenteditable="false" onblur="updateFlight(${idx}, 'date', this.innerText)">${f.date}</span>
-                    </div>
-                    <div class="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-1.5">
-                        <i data-lucide="navigation" class="w-4 h-4 text-fjord"></i>
-                        <span contenteditable="false" onblur="updateFlight(${idx}, 'airline', this.innerText)">${f.airline}</span>
-                    </div>
-                    <div class="flex items-center justify-between gap-2 mb-4">
-                        <div class="text-left">
-                            <div class="text-xl font-serif font-semibold text-fjord" contenteditable="false" onblur="updateFlight(${idx}, 'depCode', this.innerText)">${f.depCode}</div>
-                            <div class="text-xs text-slate-500" contenteditable="false" onblur="updateFlight(${idx}, 'depCity', this.innerText)">${f.depCity}</div>
-                            <div class="text-sm font-medium mt-1" contenteditable="false" onblur="updateFlight(${idx}, 'depTime', this.innerText)">${f.depTime}</div>
-                            <div class="text-[11px] text-slate-400" contenteditable="false" onblur="updateFlight(${idx}, 'depTerminal', this.innerText)">${f.depTerminal}</div>
-                        </div>
-                        <div class="flex-1 flex flex-col items-center px-2">
-                            <div class="w-full border-t border-dashed border-slate-300 relative">
-                                <i data-lucide="arrow-right" class="w-4 h-4 text-fjord/60 absolute left-1/2 -translate-x-1/2 -top-2 bg-white px-0.5"></i>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-xl font-serif font-semibold text-fjord" contenteditable="false" onblur="updateFlight(${idx}, 'arrCode', this.innerText)">${f.arrCode}</div>
-                            <div class="text-xs text-slate-500" contenteditable="false" onblur="updateFlight(${idx}, 'arrCity', this.innerText)">${f.arrCity}</div>
-                            <div class="text-sm font-medium mt-1" contenteditable="false" onblur="updateFlight(${idx}, 'arrTime', this.innerText)">${f.arrTime}</div>
-                            <div class="text-[11px] text-slate-400" contenteditable="false" onblur="updateFlight(${idx}, 'arrTerminal', this.innerText)">${f.arrTerminal}</div>
-                        </div>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                        <span>预订确认号 / 备注</span>
-                        <span class="font-mono font-medium text-fjord bg-glacier/70 px-2 py-0.5 rounded" contenteditable="false" onblur="updateFlight(${idx}, 'pnr', this.innerText)">${f.pnr}</span>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function renderHotels() {
-            document.getElementById('hotelsContainer').innerHTML = tripData.hotels.map((h, idx) => `
-                <div class="editorial-card rounded-2xl p-5 relative flex flex-col justify-between">
-                    <button onclick="askConfirm('确定要删除这张住宿卡片吗？', () => { tripData.hotels.splice(${idx}, 1); saveData(); renderHotels(); applyEditState(); lucide.createIcons(); })" class="edit-only absolute top-3 right-3 p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </button>
-                    <div>
-                        <div class="inline-flex items-center gap-1 text-xs font-semibold text-fjord bg-glacier px-2.5 py-0.5 rounded-full mb-2">
-                            <i data-lucide="map-pin" class="w-3 h-3"></i>
-                            <span contenteditable="false" onblur="updateHotel(${idx}, 'city', this.innerText)">${h.city}</span>
-                        </div>
-                        <h3 class="font-semibold text-slate-800 text-base mb-1 pr-6" contenteditable="false" onblur="updateHotel(${idx}, 'name', this.innerText)">${h.name}</h3>
-                        <p class="text-xs text-fjord font-medium mb-2" contenteditable="false" onblur="updateHotel(${idx}, 'dates', this.innerText)">${h.dates}</p>
-                        <p class="text-xs text-slate-500 leading-relaxed mb-3" contenteditable="false" onblur="updateHotel(${idx}, 'address', this.innerText)">${h.address}</p>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                        <span>预订号</span>
-                        <span class="font-mono font-medium text-fjord" contenteditable="false" onblur="updateHotel(${idx}, 'bookingNo', this.innerText)">${h.bookingNo}</span>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function renderDayTabs() {
-            document.getElementById('dayTabs').innerHTML = tripData.days.map((d, idx) => `
-                <a href="#day-${idx}" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white text-fjord border border-glacier-deep hover:bg-fjord hover:text-white transition shrink-0">
-                    ${d.dayLabel} (${d.date})
-                </a>
-            `).join('');
-        }
-
-        function renderDays() {
-            document.getElementById('daysContainer').innerHTML = tripData.days.map((d, dIdx) => `
-                <div id="day-${dIdx}" class="editorial-card rounded-2xl p-5 sm:p-6 scroll-mt-24">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-glacier-deep">
-                        <div class="flex items-start sm:items-center gap-3">
-                            <div class="bg-fjord text-white px-3 py-1.5 rounded-xl text-center shrink-0">
-                                <div class="text-xs font-semibold" contenteditable="false" onblur="updateDay(${dIdx}, 'dayLabel', this.innerText)">${d.dayLabel}</div>
-                                <div class="text-[10px] text-white/80" contenteditable="false" onblur="updateDay(${dIdx}, 'date', this.innerText)">${d.date}</div>
-                            </div>
-                            <div>
-                                <h3 class="font-serif font-semibold text-lg text-fjord" contenteditable="false" onblur="updateDay(${dIdx}, 'title', this.innerText)">${d.title}</h3>
-                                <div class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-                                    <i data-lucide="map-pin" class="w-3 h-3"></i>
-                                    <span contenteditable="false" onblur="updateDay(${dIdx}, 'city', this.innerText)">${d.city}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="edit-only flex items-center gap-2 shrink-0">
-                            <button onclick="addTimelineItem(${dIdx})" class="text-xs font-medium bg-glacier text-fjord hover:bg-glacier-deep px-3 py-1.5 rounded-full transition flex items-center gap-1">
-                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增节点
-                            </button>
-                            <button onclick="askConfirm('确定要删除这一整天的行程吗？', () => { tripData.days.splice(${dIdx}, 1); saveData(); renderAll(); })" class="text-xs font-medium text-red-500 hover:bg-red-50 px-2.5 py-1.5 rounded-full transition">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="relative pl-4 sm:pl-6 space-y-4 before:content-[''] before:absolute before:left-[7px] sm:before:left-[9px] before:top-2 before:bottom-2 before:w-[2px] before:bg-glacier-deep">
-                        ${d.items.map((item, iIdx) => {
-                            const badgeClass = typeStyles[item.type] || 'bg-slate-50 text-slate-700 border-slate-200';
-                            const fallbackSrc = getSpotIllustration(item.theme);
-                            const imgSrc = item.photoUrl && item.photoUrl.trim() ? item.photoUrl.trim() : fallbackSrc;
-                            return `
-                            <div class="relative">
-                                <div class="absolute -left-[21px] sm:-left-[23px] top-4 w-3 h-3 rounded-full bg-white border-2 border-fjord"></div>
-                                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3.5 bg-mist/75 hover:bg-glacier/55 rounded-2xl p-3.5 border border-glacier-deep/70 transition">
-                                    <div class="w-full sm:w-32 h-24 rounded-xl overflow-hidden shrink-0 border border-glacier-deep bg-white">
-                                        <img src="${imgSrc}" alt="${item.location}" onerror="this.onerror=null;this.src='${fallbackSrc}';" class="w-full h-full object-cover">
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                                            <span class="font-mono text-xs font-semibold text-fjord bg-white px-2 py-0.5 rounded border border-glacier-deep" contenteditable="false" onblur="updateTimelineItem(${dIdx}, ${iIdx}, 'time', this.innerText)">${item.time}</span>
-                                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full border ${badgeClass} ${isEditing ? 'cursor-pointer ring-1 ring-fjord/20' : ''}" onclick="${isEditing ? `cycleItemType(${dIdx}, ${iIdx})` : ''}">${item.type}</span>
-                                            <h4 class="font-semibold text-slate-800 text-sm sm:text-base" contenteditable="false" onblur="updateTimelineItem(${dIdx}, ${iIdx}, 'location', this.innerText)">${item.location}</h4>
-                                        </div>
-                                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" contenteditable="false" onblur="updateTimelineItem(${dIdx}, ${iIdx}, 'note', this.innerText)">${item.note}</p>
-                                        <div class="edit-only mt-2 flex items-center gap-2">
-                                            <input type="url" value="${item.photoUrl || ''}" placeholder="粘贴景点图片链接（留空显示北欧插画）" onchange="updateTimelineItem(${dIdx}, ${iIdx}, 'photoUrl', this.value); renderDays(); applyEditState(); lucide.createIcons();" class="w-full text-xs px-2.5 py-1 rounded-lg border border-glacier-deep bg-white focus:outline-none focus:border-fjord">
-                                        </div>
-                                    </div>
-                                    <button onclick="deleteTimelineItem(${dIdx}, ${iIdx})" class="edit-only self-end sm:self-start p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
-                                        <i data-lucide="x" class="w-4 h-4"></i>
-                                    </button>
-                                </div>
-                            </div>`;
-                        }).join('')}
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function renderChecklist() {
-            document.getElementById('checklistContainer').innerHTML = tripData.checklist.map((item, idx) => `
-                <div class="check-item flex items-start justify-between gap-2">
-                    <label class="flex items-start gap-2.5 cursor-pointer flex-1">
-                        <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleChecklist(${idx})" class="mt-1 w-4 h-4 rounded border-slate-300 text-fjord focus:ring-fjord">
-                        <span class="text-sm text-slate-700 leading-snug" contenteditable="false" onblur="updateChecklistText(${idx}, this.innerText)">${item.text}</span>
-                    </label>
-                    <button onclick="deleteChecklistItem(${idx})" class="edit-only p-1 text-red-400 hover:text-red-600 rounded transition">
-                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        function toggleEditMode() {
-            isEditing = !isEditing;
-            document.body.classList.toggle('editing', isEditing);
-            const btn = document.getElementById('editToggleBtn');
-            const text = document.getElementById('editToggleText');
-            const banner = document.getElementById('editBanner');
-            if (isEditing) {
-                btn.classList.remove('bg-glacier', 'text-fjord');
-                btn.classList.add('bg-fjord', 'text-white');
-                text.innerText = '完成编辑';
-                banner.classList.remove('hidden');
-            } else {
-                btn.classList.add('bg-glacier', 'text-fjord');
-                btn.classList.remove('bg-fjord', 'text-white');
-                text.innerText = '编辑模式';
-                banner.classList.add('hidden');
-                saveData();
-                showToast('所有修改已自动保存');
+        function exportStandaloneHtml() {
+            const clone = document.documentElement.cloneNode(true);
+            // 确保导出时不处于编辑模式
+            const body = clone.querySelector('body');
+            if (body) body.classList.remove('editing');
+            const banner = clone.querySelector('#editBanner');
+            if (banner) banner.classList.add('hidden');
+            // 把当前完整状态（含 Base64/URL 头图）写入内嵌脚本
+            const stateScript = clone.querySelector('#embedded-state-script');
+            if (stateScript) {
+                stateScript.textContent = JSON.stringify(state).replace(/</g, '\\u003c');
             }
-            renderDays();
-            applyEditState();
+            // 关闭弹窗
+            ['heroModal', 'dataModal', 'confirmResetModal', 'toast'].forEach(id => {
+                const el = clone.querySelector('#' + id);
+                if (el) el.classList.add('hidden');
+            });
+
+            const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+            const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'norway_itinerary.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(a.href);
+            closeModal('dataModal');
+            showToast('已导出最新独立 HTML 文件');
+        }
+
+        function openResetConfirm() {
+            closeModal('dataModal');
+            openModal('confirmResetModal');
+        }
+
+        function performReset() {
+            state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            localStorage.removeItem(STORAGE_KEY);
+            renderAll();
+            closeModal('confirmResetModal');
+            showToast('已重置为默认模板');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        function renderAll() {
+            renderHeroImage();
+            renderBoundFields();
+            renderItinerary();
+            renderChecklist();
             lucide.createIcons();
         }
 
-        function applyEditState() {
-            document.querySelectorAll('[contenteditable]').forEach(el => {
-                el.setAttribute('contenteditable', isEditing ? 'true' : 'false');
-            });
-        }
-
-        function updateFlight(idx, field, val) { tripData.flights[idx][field] = val.trim(); saveData(); }
-        function addFlight() {
-            tripData.flights.push({
-                id: 'f' + Date.now(), direction: '新交通', date: '12/XX', airline: '航班号 / 邮轮 / 电车',
-                depCode: 'DEP', depCity: '出发地', depTime: '00:00', depTerminal: '备注',
-                arrCode: 'ARR', arrCity: '目的地', arrTime: '00:00', arrTerminal: '备注', pnr: '确认号'
-            });
-            saveData(); renderFlights(); applyEditState(); lucide.createIcons();
-        }
-
-        function updateHotel(idx, field, val) { tripData.hotels[idx][field] = val.trim(); saveData(); }
-        function addHotel() {
-            tripData.hotels.push({
-                id: 'h' + Date.now(), city: '城市名称', name: '酒店名称', dates: '入住 – 退房', address: '地址备注', bookingNo: '确认号'
-            });
-            saveData(); renderHotels(); applyEditState(); lucide.createIcons();
-        }
-
-        function updateDay(dIdx, field, val) {
-            tripData.days[dIdx][field] = val.trim();
-            saveData();
-            if (field === 'dayLabel' || field === 'date') renderDayTabs();
-        }
-        function addDay() {
-            const num = tripData.days.length + 1;
-            tripData.days.push({
-                id: 'd' + Date.now(), dayLabel: `Day ${num}`, date: '12/XX', title: '新行程主题', city: '地点',
-                items: [{ id: 'i' + Date.now(), time: '10:00', location: '点击修改景点/活动', type: '景点', theme: 'fjord', photoUrl: '', note: '在此填写备注或贴士。' }]
-            });
-            saveData(); renderAll();
-        }
-
-        function updateTimelineItem(dIdx, iIdx, field, val) { tripData.days[dIdx].items[iIdx][field] = val.trim(); saveData(); }
-        function cycleItemType(dIdx, iIdx) {
-            const types = ['景点', '交通', '餐饮', '住宿', '充电'];
-            const next = types[(types.indexOf(tripData.days[dIdx].items[iIdx].type) + 1) % types.length];
-            tripData.days[dIdx].items[iIdx].type = next;
-            saveData(); renderDays(); applyEditState(); lucide.createIcons();
-        }
-        function addTimelineItem(dIdx) {
-            tripData.days[dIdx].items.push({ id: 'i' + Date.now(), time: '12:00', location: '新地点 / 活动', type: '景点', theme: 'fjord', photoUrl: '', note: '在此补充备注或交通提示。' });
-            saveData(); renderDays(); applyEditState(); lucide.createIcons();
-        }
-        function deleteTimelineItem(dIdx, iIdx) {
-            tripData.days[dIdx].items.splice(iIdx, 1); saveData(); renderDays(); applyEditState(); lucide.createIcons();
-        }
-
-        function toggleChecklist(idx) { tripData.checklist[idx].checked = !tripData.checklist[idx].checked; saveData(); }
-        function updateChecklistText(idx, val) { tripData.checklist[idx].text = val.trim(); saveData(); }
-        function addChecklistItem() {
-            tripData.checklist.push({ id: 'c' + Date.now(), text: '新必备物品', checked: false });
-            saveData(); renderChecklist(); applyEditState(); lucide.createIcons();
-        }
-        function deleteChecklistItem(idx) {
-            tripData.checklist.splice(idx, 1); saveData(); renderChecklist(); applyEditState(); lucide.createIcons();
-        }
-
-        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-        function askConfirm(msg, callback) {
-            document.getElementById('confirmMsg').innerText = msg;
-            pendingConfirmAction = callback;
-            openModal('confirmModal');
-        }
-        document.getElementById('confirmOkBtn').addEventListener('click', () => {
-            if (pendingConfirmAction) pendingConfirmAction();
-            pendingConfirmAction = null;
-            closeModal('confirmModal');
-        });
-
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            document.getElementById('toastMsg').innerText = msg;
-            t.classList.remove('opacity-0');
-            setTimeout(() => t.classList.add('opacity-0'), 2400);
-        }
-
-        function exportStandaloneHTML() {
-            if (isEditing) toggleEditMode();
-            const docClone = document.documentElement.cloneNode(true);
-            const dataScript = docClone.querySelector('#initial-data');
-            if (dataScript) dataScript.textContent = '\n' + JSON.stringify(tripData, null, 2) + '\n    ';
-            const cloneHero = docClone.querySelector('#heroBgImage');
-            if (cloneHero && tripData.meta && tripData.meta.heroImage) {
-                cloneHero.setAttribute('src', tripData.meta.heroImage.trim());
-            }
-            docClone.querySelector('body').classList.remove('editing');
-            ['dataModal', 'helpModal', 'confirmModal', 'heroModal'].forEach(id => {
-                const m = docClone.querySelector('#' + id);
-                if (m) m.classList.add('hidden');
-            });
-
-            const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
-            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `norway_itinerary_${new Date().toISOString().slice(0,10)}.html`;
-            a.click();
-            URL.revokeObjectURL(url);
-            closeModal('dataModal');
-            showToast('已下载最新独立 HTML 文件！');
-        }
-
-        function exportJSON() {
-            const jsonStr = JSON.stringify(tripData, null, 2);
-            const textarea = document.getElementById('importJsonArea');
-            textarea.value = jsonStr;
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('JSON 数据已复制到剪贴板！');
-            } catch (e) {
-                showToast('已填入下方输入框，请手动复制');
-            }
-        }
-
-        function importJSON() {
-            const val = document.getElementById('importJsonArea').value.trim();
-            if (!val) return showToast('请先粘贴 JSON 数据');
-            try {
-                const parsed = JSON.parse(val);
-                if (!parsed.meta || !parsed.days) throw new Error('格式不正确');
-                tripData = parsed;
-                saveData();
-                renderAll();
-                closeModal('dataModal');
-                showToast('行程数据导入成功！');
-            } catch (e) {
-                showToast('JSON 格式有误，请检查后重试');
-            }
-        }
-
-        function resetToDefault() {
-            askConfirm('确定要清空本地修改，恢复为最新的 9 天 8 晚默认模板吗？', () => {
-                localStorage.removeItem(STORAGE_KEY);
-                tripData = JSON.parse(document.getElementById('initial-data').textContent);
-                renderAll();
-                closeModal('dataModal');
-                showToast('已恢复默认模板');
-            });
-        }
-
-        window.addEventListener('DOMContentLoaded', initApp);
+        window.addEventListener('DOMContentLoaded', renderAll);
     </script>
 </body>
 </html>
