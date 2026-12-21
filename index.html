@@ -20,8 +20,8 @@
                         cream: '#FAF9F6',
                     },
                     fontFamily: {
-                        sans: ['"Inter"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
-                        serif: ['"Georgia"', '"Songti SC"', '"Noto Serif SC"', 'serif'],
+                        sans: ['Arial', '"Microsoft YaHei"', '"微软雅黑"', 'sans-serif'],
+                        serif: ['Arial', '"Microsoft YaHei"', '"微软雅黑"', 'sans-serif'],
                     }
                 }
             }
@@ -29,6 +29,9 @@
     </script>
     <style>
         html { scroll-behavior: smooth; }
+        html, body, input, textarea, select, button, h1, h2, h3, h4, h5, h6, p, span, a, div, label, li {
+            font-family: Arial, "Microsoft YaHei", "微软雅黑", sans-serif !important;
+        }
         body { background-color: #F4F8FA; color: #243447; }
 
         /* 编辑模式高亮样式 */
@@ -205,6 +208,10 @@
                         </div>
                         <div class="text-lg font-bold text-fjord" data-bind="flights.outbound.code">Eurowings EW 9250</div>
                         <div class="text-sm text-slate-600 mt-1" data-bind="flights.outbound.route">杜塞尔多夫 (DUS) → 特罗姆瑟 (TOS)</div>
+                        <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-glacier/80 text-fjord text-xs font-semibold">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 text-aurora"></i>
+                            <span data-bind="flights.outbound.time">起飞 12:35 — 到达 15:55</span>
+                        </div>
                     </div>
                     <p class="text-xs text-slate-500 mt-4 pt-3 border-t border-glacier-deep" data-bind="flights.outbound.note">
                         抵达后前往市区，打卡最北麦当劳与最小酒吧 Raketten Bar。
@@ -220,21 +227,36 @@
                         </div>
                         <div class="text-lg font-bold text-fjord" data-bind="flights.return.code">SAS · 2 次中转</div>
                         <div class="text-sm text-slate-600 mt-1" data-bind="flights.return.route">EVE → DUS (SK 4079 → SK 1455 → SK 1621)</div>
+                        <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-glacier/80 text-fjord text-xs font-semibold">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 text-aurora"></i>
+                            <span data-bind="flights.return.time">起飞 06:00 — 到达 14:45</span>
+                        </div>
                     </div>
                     <p class="text-xs text-slate-500 mt-4 pt-3 border-t border-glacier-deep" data-bind="flights.return.note">
                         12/29 斯沃尔韦尔还车后乘巴士前往 EVE 机场附近入住，次日早班起飞。
                     </p>
                 </div>
 
-                <!-- 电车自驾贴士 -->
-                <div class="editorial-card rounded-2xl p-5 border-l-4 border-l-aurora flex flex-col justify-between">
+                <!-- 跨夜轮渡与电车提示 -->
+                <div class="editorial-card rounded-2xl p-5 border-l-4 border-l-aurora flex flex-col justify-between space-y-4">
                     <div>
-                        <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-glacier text-fjord">跨夜轮渡 · 12/23–24</span>
+                            <i data-lucide="ship" class="w-4 h-4 text-fjord/70"></i>
+                        </div>
+                        <div class="text-sm font-bold text-fjord" data-bind="ferry.route">特罗姆瑟 (TOS) → 斯沃尔韦尔 (SVJ)</div>
+                        <div class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-aurora/15 text-fjord text-xs font-semibold">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 text-aurora"></i>
+                            <span data-bind="ferry.time">建议上船 23:15 · 凌晨开船 01:30</span>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-glacier-deep">
+                        <div class="flex items-center justify-between mb-1.5">
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-aurora/20 text-fjord">EV 电车自驾 · 12/26–29</span>
                             <i data-lucide="zap" class="w-4 h-4 text-aurora"></i>
                         </div>
-                        <div class="text-lg font-bold text-fjord" data-bind="ev.title">罗弗敦冬季电车提示</div>
-                        <p class="text-sm text-slate-600 mt-1 leading-relaxed" data-bind="ev.tips">
+                        <div class="text-sm font-bold text-fjord" data-bind="ev.title">罗弗敦冬季电车提示</div>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed" data-bind="ev.tips">
                             提前下载 ElbilAppen / Mer / Tesla；低温续航打折，建议电量剩 25%–30% 即补能；出发前开启电池预热与座舱升温，确认配备钉胎（Studded Tires）。
                         </p>
                     </div>
@@ -393,7 +415,7 @@
     <script id="embedded-state-script" type="application/json">null</script>
 
     <script>
-        const STORAGE_KEY = 'norway_itinerary_2026_v3';
+        const STORAGE_KEY = 'norway_itinerary_2026_v5';
 
         const DEFAULT_DATA = {
             meta: {
@@ -406,13 +428,19 @@
                 outbound: {
                     code: 'Eurowings EW 9250',
                     route: '杜塞尔多夫 (DUS) → 特罗姆瑟 (TOS)',
+                    time: '起飞 12:35 — 到达 15:55',
                     note: '抵达后前往市区，打卡最北麦当劳与最小酒吧 Raketten Bar。'
                 },
                 return: {
                     code: 'SAS · 2 次中转',
                     route: 'EVE → DUS (SK 4079 → SK 1455 → SK 1621)',
+                    time: '起飞 06:00 — 到达 14:45',
                     note: '12/29 斯沃尔韦尔还车后乘巴士前往 EVE 机场附近入住，次日早班起飞。'
                 }
+            },
+            ferry: {
+                route: '特罗姆瑟 (TOS) → 斯沃尔韦尔 (SVJ)',
+                time: '建议上船 23:15 · 凌晨开船 01:30'
             },
             ev: {
                 title: '罗弗敦冬季电车提示',
@@ -425,7 +453,7 @@
                     location: '特罗姆瑟 Tromsø',
                     theme: '抵达与北极初印象',
                     items: [
-                        { time: '抵达后', title: '乘坐 EW 9250 抵达特罗姆瑟并办理入住', note: '从机场前往市区，先放下行李轻装出发。' },
+                        { time: '12:35–15:55', title: '乘坐 EW 9250 飞抵特罗姆瑟 (DUS → TOS) 并办理入住', note: '12:35 杜塞尔多夫起飞，15:55 抵达特罗姆瑟，前往市区放下行李轻装出发。' },
                         { time: '晚餐', title: '打卡世界最北麦当劳 (McDonald’s Tromsø)', note: '地址：Storgata 70，顺便解决第一顿晚餐。' },
                         { time: '饭后', title: '打卡最小酒吧 Raketten Bar & Pølse', note: '市中心老报亭改建的热狗摊与小酒馆。' }
                     ]
@@ -433,7 +461,7 @@
                 {
                     date: '12/23',
                     weekday: '周三',
-                    location: '特罗姆瑟 → 邮轮南下',
+                    location: '特罗姆瑟 → 跨夜轮渡南下',
                     theme: '蓝调时刻动线与深夜登船',
                     items: [
                         { time: '09:00', title: '出发 → 经过 Raketten Bar → 特罗姆瑟港口 (Tromsø Havn)', note: '极夜蓝调时段的港湾渔船与海景。' },
@@ -442,15 +470,16 @@
                         { time: '11:00', title: '抵达 Fjellheisen 缆车站上山', note: '刚好覆盖 12 月极夜前后最柔和的暮光/蓝调层次。' },
                         { time: '15:00', title: '乘缆车下山 → 回市区吃晚饭', note: '在主岛 Storgata 周边逛逛、补给保暖物资。' },
                         { time: '傍晚', title: '补看北极之门夜景', note: '灯光映衬下的峡湾夜景非常值得二刷。' },
-                        { time: '22:30', title: '准备出发前往码头登船', note: '乘坐南下 Hurtigruten / Havila 邮轮前往斯沃尔韦尔 (SVJ)。' }
+                        { time: '22:30–23:15', title: '前往码头登船（建议上船时间 23:15）', note: '22:30 准备出发前往码头，23:15 建议上船；轮渡将于次日 (12/24) 凌晨 01:30 开船南下斯沃尔韦尔 (SVJ)。' }
                     ]
                 },
                 {
                     date: '12/24',
                     weekday: '周四 · 平安夜',
                     location: '峡湾航行 → 斯沃尔韦尔 (SVJ)',
-                    theme: '海上极夜航行',
+                    theme: '01:30 开船 · 海上极夜航行',
                     items: [
+                        { time: '01:30', title: '轮渡从特罗姆瑟 (TOS) 准时开船', note: '开启南下斯沃尔韦尔 (SVJ) 的跨夜峡湾航程。' },
                         { time: '全天', title: '沿海邮轮穿梭峡湾与群岛', note: '可在甲板或观景廊赏雪山与极夜微光。' },
                         { time: '傍晚', title: '抵达斯沃尔韦尔 (Svolvær / SVJ)', note: '平安夜提示：超市与多数餐厅提前打烊或休息，建议提前预订晚餐或自备食材。' }
                     ]
@@ -503,7 +532,7 @@
                     location: 'EVE → DUS',
                     theme: '平安返程',
                     items: [
-                        { time: '全天', title: '从 EVE 乘 SAS 航班返回杜塞尔多夫 (DUS)', note: '航班组合：SK 4079 → SK 1455 → SK 1621（两次中转，预留充足转机时间）。' }
+                        { time: '06:00–14:45', title: '从 EVE 乘 SAS 航班返回杜塞尔多夫 (DUS)', note: '06:00 起飞，14:45 抵达；航班组合：SK 4079 → SK 1455 → SK 1621（两次中转，预留充足转机时间）。' }
                     ]
                 }
             ],
