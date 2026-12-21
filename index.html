@@ -11,13 +11,13 @@
             theme: {
                 extend: {
                     colors: {
-                        fjord: '#3B5978',
-                        'fjord-dark': '#283F57',
-                        glacier: '#E8EFF5',
-                        'glacier-deep': '#DCE8F2',
-                        mist: '#F4F7FA',
+                        fjord: '#1E3A5F',
+                        'fjord-dark': '#152942',
+                        glacier: '#EBF4F8',
+                        'glacier-deep': '#D5E6EE',
+                        aurora: '#6FC7B8',
+                        mist: '#F4F8FA',
                         parchment: '#FAFBFD',
-                        rosewood: '#C87D7B',
                     },
                     fontFamily: {
                         sans: ['"Inter"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
@@ -29,19 +29,19 @@
     </script>
     <style>
         html { scroll-behavior: smooth; }
-        body { background-color: #F4F7FA; color: #2D3B48; }
+        body { background-color: #F4F8FA; color: #243447; }
 
         /* 编辑模式高亮样式 */
         .editing [contenteditable="true"] {
-            outline: 1.5px dashed #5B82A6;
+            outline: 1.5px dashed #4E7A9E;
             outline-offset: 2px;
-            background-color: rgba(220, 232, 242, 0.55);
+            background-color: rgba(235, 244, 248, 0.75);
             border-radius: 6px;
             padding: 1px 5px;
             transition: all 0.2s;
         }
         .editing [contenteditable="true"]:focus {
-            outline: 2px solid #3B5978;
+            outline: 2px solid #1E3A5F;
             background-color: #FFFFFF;
         }
 
@@ -59,14 +59,14 @@
 
         .editorial-card {
             background: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 100%);
-            border: 1px solid #DCE8F2;
-            box-shadow: 0 8px 24px -12px rgba(59, 89, 120, 0.12);
+            border: 1px solid #D5E6EE;
+            box-shadow: 0 8px 24px -12px rgba(30, 58, 95, 0.12);
         }
 
         @media print {
             .no-print { display: none !important; }
             body { background: white; }
-            .editorial-card { box-shadow: none !important; border: 1px solid #DCE8F2; }
+            .editorial-card { box-shadow: none !important; border: 1px solid #D5E6EE; }
         }
     </style>
 </head>
@@ -77,8 +77,8 @@
         <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2">
                 <span class="font-serif font-semibold text-fjord flex items-center gap-1.5 shrink-0 mr-2">
-                    <i data-lucide="compass" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Lofoten 2026</span>
+                    <i data-lucide="compass" class="w-4 h-4 text-aurora"></i>
+                    <span class="hidden sm:inline">Norway 2026</span>
                 </span>
                 <a href="#overview" class="text-sm text-slate-600 hover:text-fjord px-2.5 py-1.5 rounded-lg hover:bg-glacier transition shrink-0">总览</a>
                 <a href="#flights" class="text-sm text-slate-600 hover:text-fjord px-2.5 py-1.5 rounded-lg hover:bg-glacier transition shrink-0">航班与电车</a>
@@ -91,8 +91,9 @@
                 <button onclick="openModal('helpModal')" class="p-2 text-slate-500 hover:text-fjord hover:bg-glacier rounded-lg transition" title="使用与分享说明">
                     <i data-lucide="help-circle" class="w-5 h-5"></i>
                 </button>
-                <button onclick="openModal('dataModal')" class="p-2 text-slate-500 hover:text-fjord hover:bg-glacier rounded-lg transition" title="分享 / 导出 / 导入">
-                    <i data-lucide="share-2" class="w-5 h-5"></i>
+                <button onclick="openModal('dataModal')" class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-fjord bg-white hover:bg-glacier rounded-full transition border border-glacier-deep" title="分享 / 导出 / 导入">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">分享 / 导出</span>
                 </button>
                 <button id="editToggleBtn" onclick="toggleEditMode()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium bg-glacier text-fjord hover:bg-glacier-deep transition border border-glacier-deep">
                     <i data-lucide="edit-3" class="w-4 h-4"></i>
@@ -102,78 +103,53 @@
         </div>
         <div id="editBanner" class="hidden bg-fjord text-white text-xs sm:text-sm py-1.5 px-4 text-center">
             <span class="inline-flex items-center gap-1.5">
-                <i data-lucide="info" class="w-4 h-4"></i>
-                编辑模式已开启：可修改文字、切换分类标签、粘贴自定义景点图片链接，修改会自动保存在浏览器。
+                <i data-lucide="info" class="w-4 h-4 text-aurora"></i>
+                编辑模式已开启：可点击头图右下角「更换头图」、直接修改文字、切换分类标签或增删景点，修改会自动保存在浏览器。
             </span>
         </div>
     </nav>
 
-    <!-- 柔和罗弗敦黄昏全景头图 -->
+    <!-- 头图区域 -->
     <header id="overview" class="relative overflow-hidden border-b border-glacier-deep">
-        <div class="relative min-h-[380px] sm:min-h-[440px] flex items-end">
-            <!-- 柔和粉蓝/薰衣草色极夜黄昏 + 红色渔屋 + 雪山倒影 SVG 全景 -->
-            <svg viewBox="0 0 1600 540" class="absolute inset-0 w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <div id="heroBanner" class="relative min-h-[390px] sm:min-h-[450px] flex items-end bg-gradient-to-br from-[#1E3A5F] via-[#274C6B] to-[#3B7C78]">
+            <!-- 极光头图：默认 ./image_fc1580.jpg，加载失败时回退到柔和渐变与 SVG 极光 -->
+            <img id="heroBgImage" src="./image_fc1580.jpg" alt="挪威北极圈极光与雪山峡湾全景"
+                 class="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500"
+                 onerror="handleHeroImageError()">
+
+            <!-- 备用柔和极光 SVG（本地图片暂未找到时优雅显示） -->
+            <svg id="heroFallbackSvg" viewBox="0 0 1600 540" class="hidden absolute inset-0 w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                 <defs>
-                    <linearGradient id="twilightSky" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#8FA8C8"/>
-                        <stop offset="45%" stop-color="#B9C4DC"/>
-                        <stop offset="78%" stop-color="#DEC6CE"/>
-                        <stop offset="100%" stop-color="#E8D8D8"/>
+                    <linearGradient id="skyGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#1E3A5F"/>
+                        <stop offset="50%" stop-color="#285272"/>
+                        <stop offset="100%" stop-color="#4A8A84"/>
                     </linearGradient>
-                    <linearGradient id="fjordWater" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#9BB1C9"/>
-                        <stop offset="55%" stop-color="#7692B0"/>
-                        <stop offset="100%" stop-color="#536E8C"/>
-                    </linearGradient>
-                    <linearGradient id="snowPeak" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#F7F9FC"/>
-                        <stop offset="100%" stop-color="#C8D6E5"/>
+                    <linearGradient id="auroraBand" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#6FC7B8" stop-opacity="0"/>
+                        <stop offset="45%" stop-color="#8EE3CF" stop-opacity="0.45"/>
+                        <stop offset="75%" stop-color="#A8F0DC" stop-opacity="0.28"/>
+                        <stop offset="100%" stop-color="#6FC7B8" stop-opacity="0"/>
                     </linearGradient>
                 </defs>
-                <rect width="1600" height="540" fill="url(#twilightSky)"/>
-                <!-- 柔和极光光带 -->
-                <path d="M120,130 C340,65 560,150 820,95 C1060,45 1290,115 1520,75" fill="none" stroke="#CBE7DF" stroke-width="34" stroke-opacity="0.28" stroke-linecap="round"/>
-                <!-- 远山雪峰 -->
-                <polygon points="0,330 190,175 360,285 560,135 780,300 980,165 1220,295 1420,180 1600,285 1600,365 0,365" fill="#7D96B2" opacity="0.65"/>
-                <polygon points="190,175 245,215 160,235 120,230" fill="url(#snowPeak)" opacity="0.85"/>
-                <polygon points="560,135 635,195 520,210 475,198" fill="url(#snowPeak)" opacity="0.9"/>
-                <polygon points="980,165 1055,215 945,228 905,218" fill="url(#snowPeak)" opacity="0.85"/>
-                <polygon points="1420,180 1495,225 1380,235" fill="url(#snowPeak)" opacity="0.8"/>
-                <!-- 峡湾水面 -->
-                <rect y="345" width="1600" height="195" fill="url(#fjordWater)"/>
-                <!-- 柔和倒影 -->
-                <rect x="260" y="375" width="84" height="58" rx="4" fill="#C97C7A" opacity="0.28"/>
-                <rect x="372" y="382" width="66" height="46" rx="4" fill="#C97C7A" opacity="0.22"/>
-                <rect x="1165" y="378" width="90" height="52" rx="4" fill="#D48B85" opacity="0.25"/>
-                <!-- 岸边渔屋剪影 -->
-                <g transform="translate(245, 314)">
-                    <polygon points="0,34 44,6 88,34" fill="#8C5859"/>
-                    <rect x="8" y="32" width="72" height="36" rx="3" fill="#C87D7B"/>
-                    <rect x="20" y="42" width="10" height="10" rx="1" fill="#F8E7C4"/>
-                    <rect x="39" y="42" width="10" height="10" rx="1" fill="#F8E7C4"/>
-                    <rect x="58" y="42" width="10" height="10" rx="1" fill="#F8E7C4"/>
-                </g>
-                <g transform="translate(356, 324)">
-                    <polygon points="0,26 32,6 64,26" fill="#7D5255"/>
-                    <rect x="6" y="25" width="52" height="27" rx="2" fill="#B97372"/>
-                    <rect x="16" y="33" width="8" height="8" rx="1" fill="#F8E7C4"/>
-                    <rect x="38" y="33" width="8" height="8" rx="1" fill="#F8E7C4"/>
-                </g>
-                <g transform="translate(1152, 318)">
-                    <polygon points="0,30 42,6 84,30" fill="#8C5859"/>
-                    <rect x="8" y="29" width="68" height="33" rx="3" fill="#C87D7B"/>
-                    <rect x="20" y="38" width="9" height="9" rx="1" fill="#F8E7C4"/>
-                    <rect x="38" y="38" width="9" height="9" rx="1" fill="#F8E7C4"/>
-                    <rect x="56" y="38" width="9" height="9" rx="1" fill="#F8E7C4"/>
-                </g>
+                <rect width="1600" height="540" fill="url(#skyGrad)"/>
+                <path d="M80,170 C360,70 620,210 960,115 C1200,50 1390,150 1560,95" fill="none" stroke="url(#auroraBand)" stroke-width="64" stroke-linecap="round"/>
+                <polygon points="0,350 220,200 420,305 680,165 920,315 1180,195 1420,295 1600,220 1600,540 0,540" fill="#152942" opacity="0.55"/>
+                <rect y="360" width="1600" height="180" fill="#102033" opacity="0.65"/>
             </svg>
 
-            <!-- 柔和磨砂渐变遮罩 -->
-            <div class="absolute inset-0 bg-gradient-to-t from-[#253B52]/80 via-[#3B5978]/35 to-transparent"></div>
+            <!-- 深色渐变遮罩，保证白色文字清晰可读 -->
+            <div class="absolute inset-0 bg-gradient-to-t from-[#112236]/85 via-[#1E3A5F]/40 to-[#112236]/20"></div>
 
-            <div class="relative w-full max-w-5xl mx-auto px-4 sm:px-6 pt-16 pb-12 text-white">
+            <!-- 编辑模式下：右下角醒目的「更换头图」按钮 -->
+            <button onclick="openHeroModal()" class="edit-only absolute bottom-4 right-4 sm:bottom-6 sm:right-6 z-20 flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 hover:bg-white text-fjord text-xs sm:text-sm font-semibold shadow-lg border border-glacier-deep backdrop-blur-md transition">
+                <i data-lucide="image-plus" class="w-4 h-4 text-aurora"></i>
+                更换头图
+            </button>
+
+            <div class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-16 pb-14 text-white">
                 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-medium mb-4 border border-white/25">
-                    <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-aurora"></i>
                     <span data-field="meta.badge" contenteditable="false">北欧冬季极光 · 电车自驾手记</span>
                 </div>
                 <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight mb-3 drop-shadow-sm" data-field="meta.title" contenteditable="false">
@@ -183,7 +159,7 @@
                     杜塞尔多夫 (DUS) → 特罗姆瑟 (TOS) → 邮轮至斯沃尔韦尔 (SVJ) → 罗弗敦电车自驾 (Reine / Å / Gimsøya) → 哈尔斯塔/纳尔维克 (EVE)
                 </p>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl">
                     <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3.5 border border-white/20">
                         <div class="flex items-center gap-1.5 text-white/80 text-xs mb-1">
                             <i data-lucide="calendar" class="w-3.5 h-3.5"></i> 旅行日期
@@ -198,7 +174,7 @@
                     </div>
                     <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3.5 border border-white/20">
                         <div class="flex items-center gap-1.5 text-white/80 text-xs mb-1">
-                            <i data-lucide="car-front" class="w-3.5 h-3.5"></i> 出行方式
+                            <i data-lucide="zap" class="w-3.5 h-3.5 text-aurora"></i> 出行方式
                         </div>
                         <div class="font-medium text-sm" data-field="meta.route" contenteditable="false">航班 + 邮轮 + EV电车</div>
                     </div>
@@ -216,7 +192,7 @@
     <!-- 主体内容区 -->
     <main class="max-w-5xl mx-auto px-4 sm:px-6 -mt-5 space-y-10 relative z-10">
 
-        <!-- 航班与电车交通 -->
+        <!-- 航班、邮轮与电车自驾 -->
         <section id="flights" class="scroll-mt-24">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="font-serif text-xl font-semibold text-fjord flex items-center gap-2">
@@ -301,8 +277,55 @@
     </main>
 
     <footer class="max-w-5xl mx-auto px-4 sm:px-6 mt-16 text-center text-xs text-slate-400 no-print">
-        <p>数据默认保存在浏览器本地 (localStorage) · 点击右上角分享图标可下载最新独立 HTML 文件发送给朋友</p>
+        <p>数据默认保存在浏览器本地 (localStorage) · 点击右上角「分享 / 导出」可下载最新独立 HTML 文件发送给朋友或上传至 GitHub Pages</p>
     </footer>
+
+    <!-- 更换头图弹窗（支持粘贴 URL 或本地上传转 Base64） -->
+    <div id="heroModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-glacier-deep">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-lg font-semibold text-fjord flex items-center gap-2">
+                    <i data-lucide="image-plus" class="w-5 h-5 text-aurora"></i> 更换头图背景
+                </h3>
+                <button onclick="closeModal('heroModal')" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                <!-- 方式一：粘贴公网 / GitHub Raw 链接 -->
+                <div>
+                    <label class="block text-xs font-semibold text-fjord mb-1.5">方式一：粘贴图片链接（如 GitHub Raw 直链）</label>
+                    <input id="heroUrlInput" type="url" placeholder="https://raw.githubusercontent.com/用户名/仓库名/main/image_fc1580.jpg"
+                           class="w-full text-xs px-3 py-2.5 rounded-xl border border-glacier-deep bg-mist focus:outline-none focus:border-fjord">
+                    <button onclick="applyHeroUrlFromModal()" class="mt-2.5 w-full py-2.5 bg-fjord text-white rounded-xl text-sm font-medium hover:bg-fjord-dark transition">
+                        应用此链接
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="flex-1 h-px bg-glacier-deep"></div>
+                    <span class="text-xs text-slate-400">或</span>
+                    <div class="flex-1 h-px bg-glacier-deep"></div>
+                </div>
+
+                <!-- 方式二：从本地上传并转 Base64 内嵌 -->
+                <div>
+                    <label class="block text-xs font-semibold text-fjord mb-1.5">方式二：从电脑/手机上传图片（自动内嵌进 HTML）</label>
+                    <label class="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-glacier-deep hover:border-fjord bg-mist hover:bg-glacier/50 rounded-xl p-5 cursor-pointer transition">
+                        <i data-lucide="upload-cloud" class="w-6 h-6 text-fjord"></i>
+                        <span class="text-xs font-medium text-fjord">点击选择本地图片（JPG / PNG / WebP）</span>
+                        <span class="text-[11px] text-slate-400">导出独立 HTML 时图片会一起打包保存</span>
+                        <input id="heroFileInput" type="file" accept="image/*" class="hidden" onchange="handleHeroFileUpload(event)">
+                    </label>
+                </div>
+
+                <button onclick="resetHeroToDefault()" class="w-full py-2 text-xs text-slate-500 hover:text-fjord border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+                    恢复默认路径 (./image_fc1580.jpg)
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- 使用说明弹窗 -->
     <div id="helpModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
@@ -314,9 +337,9 @@
                 </button>
             </div>
             <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
-                <p><strong>1. 在线编辑：</strong>点击右上角 <span class="px-1.5 py-0.5 bg-glacier text-fjord rounded font-medium">编辑模式</span>，可直接修改文字、增删节点，还能为每个景点粘贴自定义照片链接。</p>
-                <p><strong>2. 切换分类：</strong>编辑模式下，点击行程节点中的分类标签即可在「景点 / 交通 / 餐饮 / 住宿」之间循环切换。</p>
-                <p><strong>3. 分享最新网页：</strong>点击右上角分享图标 → <strong>「下载最新独立 HTML 文件」</strong>，发给朋友或托管即可打开最新版本。</p>
+                <p><strong>1. 更换头图：</strong>开启 <span class="px-1.5 py-0.5 bg-glacier text-fjord rounded font-medium">编辑模式</span> 后，点击头图右下角的 <strong>「更换头图」</strong> 按钮，可粘贴 GitHub Raw 链接，或直接上传本地照片（自动转 Base64 内嵌）。</p>
+                <p><strong>2. 在线编辑：</strong>点击任意虚线框即可修改文字；点击行程节点里的分类标签可在「景点 / 交通 / 餐饮 / 住宿 / 充电」之间循环切换。</p>
+                <p><strong>3. 发布分享：</strong>点击右上角 <strong>「分享 / 导出」→「下载最新独立 HTML 文件」</strong>，重命名为 <code>index.html</code> 上传到 GitHub Pages 即可公开访问。</p>
             </div>
             <button onclick="closeModal('helpModal')" class="mt-6 w-full py-2.5 bg-fjord text-white rounded-xl font-medium hover:bg-fjord-dark transition">我知道了</button>
         </div>
@@ -335,9 +358,9 @@
             </div>
 
             <div class="space-y-4">
-                <div class="p-4 bg-glacier/65 rounded-xl border border-glacier-deep">
+                <div class="p-4 bg-glacier/70 rounded-xl border border-glacier-deep">
                     <h4 class="font-semibold text-fjord text-sm mb-1">推荐：下载最新独立 HTML 文件</h4>
-                    <p class="text-xs text-slate-600 mb-3">将当前修改后的全部数据（含自定义图片链接）直接打包写入新的 HTML 文件。</p>
+                    <p class="text-xs text-slate-600 mb-3">将当前全部行程数据及头图（包括 URL 或 Base64 内嵌图片）直接打包写入新的 HTML 文件，发给朋友或上传至 GitHub 即可直接展示最新版本。</p>
                     <button onclick="exportStandaloneHTML()" class="w-full py-2.5 bg-fjord text-white rounded-lg text-sm font-medium hover:bg-fjord-dark transition flex items-center justify-center gap-2">
                         <i data-lucide="download" class="w-4 h-4"></i> 下载最新独立 HTML 文件
                     </button>
@@ -363,7 +386,7 @@
         </div>
     </div>
 
-    <!-- 自定义确认弹窗 -->
+    <!-- 自定义确认弹窗（替代 alert/confirm） -->
     <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-glacier-deep">
             <h3 class="font-serif text-base font-semibold text-fjord mb-2">请确认操作</h3>
@@ -377,11 +400,11 @@
 
     <!-- Toast 提示 -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-fjord text-white text-sm px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center gap-2">
-        <i data-lucide="check-circle" class="w-4 h-4"></i>
+        <i data-lucide="check-circle" class="w-4 h-4 text-aurora"></i>
         <span id="toastMsg">操作成功</span>
     </div>
 
-    <!-- 预设完整行程数据（含电车信息与景点插画主题） -->
+    <!-- 预设完整行程数据 -->
     <script id="initial-data" type="application/json">
 {
   "meta": {
@@ -390,7 +413,8 @@
     "subtitle": "杜塞尔多夫 (DUS) → 特罗姆瑟 (TOS) → 邮轮至斯沃尔韦尔 (SVJ) → 罗弗敦电车自驾 (Reine / Å / Gimsøya) → 哈尔斯塔/纳尔维克 (EVE)",
     "dates": "2026年12月22日 – 12月30日",
     "route": "航班 + 邮轮 + EV电车",
-    "travelers": "点击补充"
+    "travelers": "点击补充",
+    "heroImage": "./image_fc1580.jpg"
   },
   "flights": [
     {
@@ -430,7 +454,7 @@
       "airline": "Hurtigruten / Havila 南下航线",
       "depCode": "TOS",
       "depCity": "特罗姆瑟码头",
-      "depTime": "22:30 准备登船",
+      "depTime": "22:30 出发去码头",
       "depTerminal": "邮轮码头",
       "arrCode": "SVJ",
       "arrCity": "斯沃尔韦尔",
@@ -440,17 +464,17 @@
     },
     {
       "id": "f4",
-      "direction": "电车自驾 (EV) 与接驳",
+      "direction": "新能源电车自驾 (EV Rental)",
       "date": "12/26上午 – 12/29",
-      "airline": "SVJ 取/还电车 · 推荐 ElbilAppen / Elton / Eviny",
+      "airline": "SVJ 取/还电车 · App：ElbilAppen / Elton / Mer / Tesla / Eviny",
       "depCode": "SVJ",
       "depCity": "斯沃尔韦尔取电车",
       "depTime": "12/26 上午",
       "depTerminal": "雪地胎 + 电池预热",
       "arrCode": "EVE",
-      "arrCity": "还车后接驳 EVE",
+      "arrCity": "SVJ还车 → 接驳EVE",
       "arrTime": "12/29 当天",
-      "arrTerminal": "建议电量 ≥ 80% 还车",
+      "arrTerminal": "建议出发前充满电",
       "pnr": "租车单号待补充"
     }
   ],
@@ -492,7 +516,7 @@
       "city": "金斯岛 Gimsøya",
       "name": "Gimsøya 极光住宿（待补充）",
       "dates": "12/28 – 12/29 (1晚)",
-      "address": "Gimsøy 教堂及西侧开阔海岸",
+      "address": "Gimsøy Church 及西侧开阔海岸",
       "bookingNo": "确认号待补充"
     },
     {
@@ -513,9 +537,8 @@
       "city": "杜塞尔多夫 → 特罗姆瑟",
       "items": [
         { "id": "i101", "time": "抵达", "location": "搭乘 Eurowings EW 9250 抵达 TOS", "type": "交通", "theme": "fjord", "photoUrl": "", "note": "从杜塞尔多夫 (DUS) 飞抵特罗姆瑟 (TOS)。" },
-        { "id": "i102", "time": "傍晚", "location": "入住酒店 / 放行李", "type": "住宿", "theme": "fjord", "photoUrl": "", "note": "前往特罗姆瑟市区酒店办理入住或寄存行李。" },
-        { "id": "i103", "time": "晚餐", "location": "世界最北麦当劳 (McDonald's Tromsø)", "type": "餐饮", "theme": "burger", "photoUrl": "", "note": "位于 Storgata 70，打卡最北麦当劳并吃晚饭。" },
-        { "id": "i104", "time": "晚上", "location": "最小酒吧 (Raketten Bar & Pølse)", "type": "餐饮", "theme": "bar", "photoUrl": "", "note": "老报亭改建的迷你酒吧/热狗摊，适合饭后顺路打卡。" }
+        { "id": "i102", "time": "晚餐", "location": "世界最北麦当劳 (McDonald's Tromsø)", "type": "餐饮", "theme": "burger", "photoUrl": "", "note": "位于 Storgata 70，打卡世界最北麦当劳并享用晚餐。" },
+        { "id": "i103", "time": "晚上", "location": "最小酒吧 (Raketten Bar & Pølse)", "type": "餐饮", "theme": "bar", "photoUrl": "", "note": "老报亭改建的迷你酒吧/热狗摊，打卡拍照。" }
       ]
     },
     {
@@ -525,13 +548,13 @@
       "title": "特罗姆瑟全景与夜登邮轮",
       "city": "特罗姆瑟 → 码头登船",
       "items": [
-        { "id": "i201", "time": "09:00", "location": "市区出发 → 最小酒吧 & 港口 (Tromsø Havn)", "type": "景点", "theme": "harbor", "photoUrl": "", "note": "09:00 出发，经过最小酒吧方向，欣赏极夜蓝调光下的港湾。" },
-        { "id": "i202", "time": "上午", "location": "北极之门 (Arctic Cathedral)", "type": "景点", "theme": "cathedral", "photoUrl": "", "note": "拍摄北极之门白天/蓝调时刻外观与峡湾构图。" },
-        { "id": "i203", "time": "上午", "location": "过桥打卡特罗姆瑟大教堂", "type": "景点", "theme": "church", "photoUrl": "", "note": "打卡木质大教堂，留意冬季开放时段。" },
-        { "id": "i204", "time": "11:00", "location": "Fjellheisen 缆车站上山看全景", "type": "景点", "theme": "cablecar", "photoUrl": "", "note": "11:00 上山，在山顶俯瞰特罗姆瑟峡湾全景与暮光。" },
-        { "id": "i205", "time": "15:00", "location": "下山回市区吃晚饭", "type": "餐饮", "theme": "fjord", "photoUrl": "", "note": "15:00 下山返回市区享用晚餐并补充体力。" },
-        { "id": "i206", "time": "傍晚", "location": "北极之门夜景 & 市区逛逛", "type": "景点", "theme": "aurora", "photoUrl": "", "note": "补看亮灯后的北极之门夜景，Storgata 周边逛街取行李。" },
-        { "id": "i207", "time": "22:30", "location": "准备出发前往码头登船", "type": "交通", "theme": "cruise", "photoUrl": "", "note": "搭乘 Hurtigruten / Havila 邮轮南下前往斯沃尔韦尔 (SVJ)。" }
+        { "id": "i201", "time": "09:00", "location": "市区出发 → 最小酒吧 & 港口 (Tromsø Havn)", "type": "景点", "theme": "harbor", "photoUrl": "", "note": "09:00 出发，经过 Raketten Bar 方向，打卡蓝调时刻港口风光。" },
+        { "id": "i202", "time": "上午", "location": "北极之门 (Arctic Cathedral · 白天/蓝调景)", "type": "景点", "theme": "cathedral", "photoUrl": "", "note": "拍摄北极之门外观与峡湾构图。" },
+        { "id": "i203", "time": "上午", "location": "过桥打卡特罗姆瑟大教堂 (Tromsø Cathedral)", "type": "景点", "theme": "church", "photoUrl": "", "note": "木质大教堂，留意冬季开放时间。" },
+        { "id": "i204", "time": "11:00", "location": "Fjellheisen 缆车站上山看全景", "type": "景点", "theme": "cablecar", "photoUrl": "", "note": "11:00 乘缆车上山，俯瞰特罗姆瑟峡湾全景与暮光。" },
+        { "id": "i205", "time": "15:00", "location": "下山回市区吃晚饭", "type": "餐饮", "theme": "fjord", "photoUrl": "", "note": "15:00 下山返回市中心用餐休息。" },
+        { "id": "i206", "time": "傍晚", "location": "北极之门夜景 & 逛 Storgata", "type": "景点", "theme": "aurora", "photoUrl": "", "note": "欣赏亮灯后的北极之门夜景，在 Storgata 随意逛街。" },
+        { "id": "i207", "time": "22:30", "location": "前往码头准备登船", "type": "交通", "theme": "cruise", "photoUrl": "", "note": "搭乘 Hurtigruten / Havila 邮轮南下前往斯沃尔韦尔 (SVJ)。" }
       ]
     },
     {
@@ -541,8 +564,8 @@
       "title": "海上航行 → 斯沃尔韦尔 (SVJ)",
       "city": "海上 → SVJ",
       "items": [
-        { "id": "i301", "time": "白天", "location": "邮轮北极峡湾风光", "type": "景点", "theme": "cruise", "photoUrl": "", "note": "在甲板与全景舱欣赏雪山海岸线，留意平安夜餐厅营业时间。" },
-        { "id": "i302", "time": "晚上", "location": "抵达斯沃尔韦尔 (SVJ) 并入住", "type": "住宿", "theme": "harbor", "photoUrl": "", "note": "抵达 SVJ 港口后前往酒店办理入住。" }
+        { "id": "i301", "time": "白天", "location": "Hurtigruten / Havila 北极海岸航行", "type": "景点", "theme": "cruise", "photoUrl": "", "note": "沿北极海岸线南下，欣赏雪山与峡湾风光。" },
+        { "id": "i302", "time": "晚上", "location": "抵达斯沃尔韦尔 (SVJ) & 平安夜晚餐提示", "type": "住宿", "theme": "harbor", "photoUrl": "", "note": "晚上抵达 SVJ 入住；12/24 平安夜餐厅营业有限，建议提前预订晚餐。" }
       ]
     },
     {
@@ -552,43 +575,44 @@
       "title": "斯沃尔韦尔 City Walk",
       "city": "斯沃尔韦尔 (SVJ)",
       "items": [
-        { "id": "i401", "time": "白天", "location": "SVJ 市区漫步、码头与鱼架", "type": "景点", "theme": "harbor", "photoUrl": "", "note": "慢节奏 City Walk，打卡港湾与传统鳕鱼干架。" },
-        { "id": "i402", "time": "晚上", "location": "港湾周边极光观察", "type": "景点", "theme": "aurora", "photoUrl": "", "note": "关注极光预测 App，在低光污染岸边守候极光。" }
+        { "id": "i401", "time": "白天", "location": "SVJ 市区漫步（港湾、鳕鱼干架）", "type": "景点", "theme": "harbor", "photoUrl": "", "note": "慢节奏探索码头、木质渔架与小镇街景。" },
+        { "id": "i402", "time": "晚上", "location": "港湾周边守候极光", "type": "景点", "theme": "aurora", "photoUrl": "", "note": "查看极光预测 App，在低光污染岸边观察极光。" }
       ]
     },
     {
       "id": "d5",
       "dayLabel": "Day 5",
       "date": "12/26",
-      "title": "电车自驾启程 → Reine",
+      "title": "提取电车 → 亨宁斯维尔 → Reine",
       "city": "SVJ → 灯塔 → 亨宁斯维尔 → Reine",
       "items": [
-        { "id": "i501", "time": "上午", "location": "SVJ 提取电车 (EV) & 电量检查", "type": "交通", "theme": "ev", "photoUrl": "", "note": "确认雪地胎、电池预热功能与快充 App（ElbilAppen / Elton / Eviny）。" },
-        { "id": "i502", "time": "上午", "location": "海岸灯塔打卡", "type": "景点", "theme": "lighthouse", "photoUrl": "", "note": "自驾前往周边灯塔与海湾观景点拍照。" },
-        { "id": "i503", "time": "中午", "location": "亨宁斯维尔 (Henningsvær)", "type": "景点", "theme": "fjord", "photoUrl": "", "note": "打卡海上足球场与渔村港湾，顺便检查沿途快充桩。" },
-        { "id": "i504", "time": "傍晚", "location": "抵达 Reine 入住（连住2晚）", "type": "住宿", "theme": "rorbu", "photoUrl": "", "note": "冬季低温续航会打折，建议提前规划沿途补能。" }
+        { "id": "i501", "time": "上午", "location": "SVJ 提取电车（确认满电出发）", "type": "充电", "theme": "ev", "photoUrl": "", "note": "确认雪地胎、电池预热功能，确保 100% 电量出发。" },
+        { "id": "i502", "time": "上午", "location": "海岸灯塔打卡", "type": "景点", "theme": "lighthouse", "photoUrl": "", "note": "沿途打卡灯塔与海湾观景点。" },
+        { "id": "i503", "time": "中午", "location": "亨宁斯维尔 (Henningsvær)", "type": "景点", "theme": "fjord", "photoUrl": "", "note": "打卡海上足球场与渔村港湾。" },
+        { "id": "i504", "time": "傍晚", "location": "抵达 Reine 入住（连住2晚）", "type": "住宿", "theme": "rorbu", "photoUrl": "", "note": "入住 Reine 渔屋，留意冬季低温续航。" }
       ]
     },
     {
       "id": "d6",
       "dayLabel": "Day 6",
       "date": "12/27",
-      "title": "Reine 与 Å 镇经典环线",
-      "city": "Reine / Å",
+      "title": "Reine、Å 镇与经典观景点",
+      "city": "Reine / Å 镇",
       "items": [
-        { "id": "i601", "time": "上午", "location": "Reine 雷讷 & Hamnøy / Sakrisøya", "type": "景点", "theme": "rorbu", "photoUrl": "", "note": "经典红渔屋与雪山倒影机位，注意路面结冰与停车位。" },
-        { "id": "i602", "time": "下午", "location": "Å 镇（奥镇） & Fredvang 桥梁群", "type": "景点", "theme": "fjord", "photoUrl": "", "note": "抵达 E10 公路尽头 Å 镇，返程顺路拍 Fredvang 桥梁群；如需补电可提前在 Leknes / Gravdal 快充。" }
+        { "id": "i601", "time": "上午", "location": "Hamnøy & Sakrisøya 观景台", "type": "景点", "theme": "rorbu", "photoUrl": "", "note": "经典红色渔屋、黄屋与雪山倒影机位。" },
+        { "id": "i602", "time": "下午", "location": "Å 镇（E10 公路尽头） & Fredvang 桥梁群", "type": "景点", "theme": "fjord", "photoUrl": "", "note": "探访 E10 尽头 Å 镇并拍摄桥梁群；补电可在 Leknes 或 Reine 周边提前规划。" },
+        { "id": "i603", "time": "补能", "location": "Leknes / Reine 沿途补电确认", "type": "充电", "theme": "ev", "photoUrl": "", "note": "建议使用 ElbilAppen / Elton / Eviny / Mer / Tesla 查看实时空闲快充桩。" }
       ]
     },
     {
       "id": "d7",
       "dayLabel": "Day 7",
       "date": "12/28",
-      "title": "西海岸线 → Gimsøya 住宿",
+      "title": "西海岸线 → Gimsøya 极光夜",
       "city": "Reine → 西海岸 → Gimsøya",
       "items": [
-        { "id": "i701", "time": "白天", "location": "Ramberg / Flakstad / Haukland 海岸", "type": "景点", "theme": "fjord", "photoUrl": "", "note": "极夜蓝调时刻欣赏白沙与雪山对比。" },
-        { "id": "i702", "time": "傍晚", "location": "Gimsøya 住宿 & Gimsøy Church", "type": "住宿", "theme": "church", "photoUrl": "", "note": "入住金斯岛木制教堂周边，开阔视野守候极光。" }
+        { "id": "i701", "time": "白天", "location": "Ramberg / Flakstad 海滩（可选绕行 Haukland & Uttakleiv）", "type": "景点", "theme": "fjord", "photoUrl": "", "note": "极夜蓝调时刻欣赏白沙海湾与雪峰。" },
+        { "id": "i702", "time": "傍晚", "location": "抵达 Gimsøya 入住 & Gimsøy Church 极光观察", "type": "住宿", "theme": "church", "photoUrl": "", "note": "金斯岛视野开阔，非常适合夜间拍摄极光。" }
       ]
     },
     {
@@ -598,8 +622,8 @@
       "title": "返回 SVJ 还电车 → EVE 机场",
       "city": "Gimsøya → SVJ → EVE",
       "items": [
-        { "id": "i801", "time": "上午", "location": "返回 SVJ 补电并还车", "type": "交通", "theme": "ev", "photoUrl": "", "note": "预留快充时间，按租车合同要求确认电量与车况。" },
-        { "id": "i802", "time": "下午", "location": "前往 EVE 机场附近入住", "type": "住宿", "theme": "fjord", "photoUrl": "", "note": "搭乘机场大巴/接驳车前往 EVE 区域休息。" }
+        { "id": "i801", "time": "上午", "location": "返回 SVJ 补电并归还电车", "type": "充电", "theme": "ev", "photoUrl": "", "note": "提前预留快充与验车时间，按合同要求还车。" },
+        { "id": "i802", "time": "下午", "location": "搭乘机场大巴/接驳车前往 EVE", "type": "交通", "theme": "fjord", "photoUrl": "", "note": "前往哈尔斯塔/纳尔维克 (EVE) 机场周边入住休息。" }
       ]
     },
     {
@@ -609,23 +633,23 @@
       "title": "返程杜塞尔多夫",
       "city": "EVE → DUS",
       "items": [
-        { "id": "i901", "time": "全天", "location": "搭乘 SAS 返程（SK 4079 → SK 1455 → SK 1621）", "type": "交通", "theme": "fjord", "photoUrl": "", "note": "中转两次，注意衔接时间与托运行李规定。" }
+        { "id": "i901", "time": "全天", "location": "搭乘 SAS 返程（SK 4079 → SK 1455 → SK 1621）", "type": "交通", "theme": "fjord", "photoUrl": "", "note": "中转两次返回杜塞尔多夫 (DUS)，留意转机衔接与行李直挂。" }
       ]
     }
   ],
   "checklist": [
     { "id": "c1", "text": "护照 / 申根签证或居留卡 + 驾照原件", "checked": false },
-    { "id": "c2", "text": "电车充电 App：ElbilAppen / Elton / Eviny / Mer / Tesla", "checked": false },
+    { "id": "c2", "text": "电车充电 App：ElbilAppen / Elton / Mer / Tesla / Eviny", "checked": false },
     { "id": "c3", "text": "保暖装备（羽绒服、防风外层、冰爪、暖宝宝、手套）", "checked": false },
-    { "id": "c4", "text": "欧标转换插头、充电宝与低温相机电池", "checked": false },
-    { "id": "c5", "text": "轮渡（Hurtigruten / Havila）与租车订单确认单", "checked": false }
+    { "id": "c4", "text": "欧标转换插头、充电宝与低温备用相机电池", "checked": false },
+    { "id": "c5", "text": "轮渡（Hurtigruten / Havila）与租车确认单", "checked": false }
   ],
-  "notes": "• 冬季电车续航：零下温度下实际续航可能打 6–7 折，尽量在电量 20%–30% 时提前补能，并利用出发前插电预热电池。\n• 补能节点参考：Svolvær、Leknes/Gravdal 一带均有直流快充，建议进 Reine 前先补足电量。\n• 极夜与路况：12月底蓝调光线柔和但路面易结冰，请开启雪地胎模式并控制车速。"
+  "notes": "• 冬季电车贴士：零下低温下实际续航通常会打折，出发前尽量利用插电状态预热电池，电量剩 20%–30% 时提前寻找快充。\n• 必备充电 App：ElbilAppen、Elton、Mer、Tesla、Eviny（建议提前绑卡测试）。\n• 平安夜与路况提醒：12/24 晚上到达 SVJ 请提前确认餐厅营业；冬季路面易结冰，请保持雪地胎并放慢车速。"
 }
     </script>
 
     <script>
-        const STORAGE_KEY = 'norway_trip_2026_pastel_v1';
+        const STORAGE_KEY = 'norway_trip_2026_v3';
         let tripData = null;
         let isEditing = false;
         let pendingConfirmAction = null;
@@ -635,9 +659,9 @@
             '交通': 'bg-sky-50/90 text-sky-700 border-sky-200',
             '餐饮': 'bg-amber-50/90 text-amber-700 border-amber-200',
             '住宿': 'bg-indigo-50/90 text-indigo-700 border-indigo-200',
+            '充电': 'bg-teal-50/90 text-teal-700 border-teal-200',
         };
 
-        // 柔和北欧冬季手绘插画（SVG Data URI，零断图风险）
         function getSpotIllustration(theme = 'fjord') {
             const palettes = {
                 burger: { bg: '#F7ECE6', accent: '#D89B72', roof: '#B86B52', icon: '🍔' },
@@ -646,12 +670,12 @@
                 cathedral: { bg: '#EAF1F7', accent: '#9AB7D3', roof: '#5C7FA1', icon: '△' },
                 church: { bg: '#F3ECEA', accent: '#C69D96', roof: '#8B6560', icon: '⛪' },
                 cablecar: { bg: '#E8EEF5', accent: '#85A3C1', roof: '#4E6D8C', icon: '🚡' },
-                aurora: { bg: '#E6F1F0', accent: '#7CC2B8', roof: '#4A7C8C', icon: '✦' },
-                cruise: { bg: '#E5EEF5', accent: '#779BB9', roof: '#3B5978', icon: '🚢' },
-                ev: { bg: '#E7F1EC', accent: '#78B29C', roof: '#3E7A69', icon: '⚡' },
+                aurora: { bg: '#E4F4F1', accent: '#6FC7B8', roof: '#2E6F73', icon: '✦' },
+                cruise: { bg: '#E5EEF5', accent: '#779BB9', roof: '#1E3A5F', icon: '🚢' },
+                ev: { bg: '#E4F3EF', accent: '#6FC7B8', roof: '#1E5F54', icon: '⚡' },
                 lighthouse: { bg: '#F6EAE8', accent: '#D48A82', roof: '#9E544E', icon: '🗼' },
                 rorbu: { bg: '#F6EAE8', accent: '#C87D7B', roof: '#8A4E4E', icon: '⌂' },
-                fjord: { bg: '#E8EFF5', accent: '#89A8C4', roof: '#3B5978', icon: '❄' },
+                fjord: { bg: '#EBF4F8', accent: '#89A8C4', roof: '#1E3A5F', icon: '❄' },
             };
             const p = palettes[theme] || palettes.fjord;
             const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="112" viewBox="0 0 160 112">
@@ -681,7 +705,11 @@
         }
 
         function saveData() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(tripData));
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(tripData));
+            } catch (e) {
+                showToast('存储空间不足：本地图片可能过大，建议改用图片链接');
+            }
         }
 
         function bindStaticEditableFields() {
@@ -701,6 +729,7 @@
                 if (path.length === 2) el.innerText = tripData[path[0]][path[1]] || '';
                 else if (path.length === 1) el.innerText = tripData[path[0]] || '';
             });
+            applyHeroImage();
             const dCount = tripData.days.length;
             document.getElementById('heroDaysCount').innerText = `${dCount} 天 ${Math.max(0, dCount - 1)} 晚`;
             renderFlights();
@@ -710,6 +739,68 @@
             renderChecklist();
             applyEditState();
             lucide.createIcons();
+        }
+
+        function handleHeroImageError() {
+            document.getElementById('heroBgImage').classList.add('hidden');
+            document.getElementById('heroFallbackSvg').classList.remove('hidden');
+        }
+
+        function applyHeroImage() {
+            const heroImg = document.getElementById('heroBgImage');
+            const fallbackSvg = document.getElementById('heroFallbackSvg');
+            const url = (tripData.meta && tripData.meta.heroImage) ? tripData.meta.heroImage.trim() : './image_fc1580.jpg';
+            if (!heroImg || !fallbackSvg) return;
+            if (!url) {
+                heroImg.classList.add('hidden');
+                fallbackSvg.classList.remove('hidden');
+                return;
+            }
+            fallbackSvg.classList.add('hidden');
+            heroImg.classList.remove('hidden');
+            heroImg.src = url;
+        }
+
+        function openHeroModal() {
+            const current = (tripData.meta && tripData.meta.heroImage) ? tripData.meta.heroImage : '';
+            document.getElementById('heroUrlInput').value = current.startsWith('data:') ? '' : current;
+            openModal('heroModal');
+        }
+
+        function applyHeroUrlFromModal() {
+            const val = document.getElementById('heroUrlInput').value.trim();
+            if (!val) {
+                showToast('请先粘贴有效的图片链接');
+                return;
+            }
+            tripData.meta.heroImage = val;
+            saveData();
+            applyHeroImage();
+            closeModal('heroModal');
+            showToast('头图链接已更新！');
+        }
+
+        function handleHeroFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                tripData.meta.heroImage = e.target.result;
+                saveData();
+                applyHeroImage();
+                closeModal('heroModal');
+                showToast('本地图片已内嵌为头图！');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function resetHeroToDefault() {
+            tripData.meta.heroImage = './image_fc1580.jpg';
+            saveData();
+            applyHeroImage();
+            closeModal('heroModal');
+            showToast('已恢复默认头图路径');
         }
 
         function renderFlights() {
@@ -831,7 +922,7 @@
                                         </div>
                                         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" contenteditable="false" onblur="updateTimelineItem(${dIdx}, ${iIdx}, 'note', this.innerText)">${item.note}</p>
                                         <div class="edit-only mt-2 flex items-center gap-2">
-                                            <input type="url" value="${item.photoUrl || ''}" placeholder="粘贴自定义图片链接（留空使用柔和插画）" onchange="updateTimelineItem(${dIdx}, ${iIdx}, 'photoUrl', this.value); renderDays(); applyEditState(); lucide.createIcons();" class="w-full text-xs px-2.5 py-1 rounded-lg border border-glacier-deep bg-white focus:outline-none focus:border-fjord">
+                                            <input type="url" value="${item.photoUrl || ''}" placeholder="粘贴景点图片链接（留空显示北欧插画）" onchange="updateTimelineItem(${dIdx}, ${iIdx}, 'photoUrl', this.value); renderDays(); applyEditState(); lucide.createIcons();" class="w-full text-xs px-2.5 py-1 rounded-lg border border-glacier-deep bg-white focus:outline-none focus:border-fjord">
                                         </div>
                                     </div>
                                     <button onclick="deleteTimelineItem(${dIdx}, ${iIdx})" class="edit-only self-end sm:self-start p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition shrink-0">
@@ -923,7 +1014,7 @@
 
         function updateTimelineItem(dIdx, iIdx, field, val) { tripData.days[dIdx].items[iIdx][field] = val.trim(); saveData(); }
         function cycleItemType(dIdx, iIdx) {
-            const types = ['景点', '交通', '餐饮', '住宿'];
+            const types = ['景点', '交通', '餐饮', '住宿', '充电'];
             const next = types[(types.indexOf(tripData.days[dIdx].items[iIdx].type) + 1) % types.length];
             tripData.days[dIdx].items[iIdx].type = next;
             saveData(); renderDays(); applyEditState(); lucide.createIcons();
@@ -971,17 +1062,22 @@
             const docClone = document.documentElement.cloneNode(true);
             const dataScript = docClone.querySelector('#initial-data');
             if (dataScript) dataScript.textContent = '\n' + JSON.stringify(tripData, null, 2) + '\n    ';
+            const cloneHero = docClone.querySelector('#heroBgImage');
+            if (cloneHero && tripData.meta && tripData.meta.heroImage) {
+                cloneHero.setAttribute('src', tripData.meta.heroImage.trim());
+            }
             docClone.querySelector('body').classList.remove('editing');
-            docClone.querySelector('#dataModal').classList.add('hidden');
-            docClone.querySelector('#helpModal').classList.add('hidden');
-            docClone.querySelector('#confirmModal').classList.add('hidden');
+            ['dataModal', 'helpModal', 'confirmModal', 'heroModal'].forEach(id => {
+                const m = docClone.querySelector('#' + id);
+                if (m) m.classList.add('hidden');
+            });
 
             const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
             const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `2026挪威北极圈极光之旅_${new Date().toISOString().slice(0,10)}.html`;
+            a.download = `norway_itinerary_${new Date().toISOString().slice(0,10)}.html`;
             a.click();
             URL.revokeObjectURL(url);
             closeModal('dataModal');
